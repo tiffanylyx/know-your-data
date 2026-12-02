@@ -157,6 +157,7 @@ td.rn,th.rn{color:var(--mut);font-size:12px;text-align:right}
 .note p{margin:0}.note .bub{max-width:100%;font-size:14px;padding:8px 10px}
 .note .nh{display:flex;align-items:center;gap:8px}.note .nh b{flex:1;line-height:1.2}.nrow{font-size:12px;color:var(--mut);white-space:nowrap}
 .note .nin{display:grid;gap:6px}.note textarea{min-height:56px}.note .row button{min-height:40px;padding:6px 10px;font-size:14px}
+.nopts{display:flex;flex-wrap:wrap;gap:6px}.nopts label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:8px;padding:5px 9px;font-size:14px;cursor:pointer;min-height:36px}.nopts label:has(input:checked){border-color:var(--ink);background:var(--soft)}.nopts input{width:auto;min-height:0}.nlab{display:grid;gap:4px;font-size:14px;font-weight:600}.nlab input{min-height:40px;font-size:15px}
 .note .link{border:0;background:none;padding:0;min-height:32px;text-decoration:underline;justify-self:start;font-size:14px}
 .t-blue{--c:var(--blue)}.t-amber{--c:var(--amber)}.t-green{--c:var(--green)}.t-red{--c:var(--red)}
 .grid tr.inl,.inl-top{display:none}
@@ -456,6 +457,9 @@ const MAXR=400;
 const nRows=()=>Math.min(S.ds.rows.length,MAXR);
 const said=()=>(S.rowOwn||(S.rowIs==='Not sure yet'?'':S.rowIs)||'').trim();
 function rowNotes(){const ds=S.ds,A=S.A,F=S.F,N=[],n=nRows(),p=S.rowPick,sd=said();
+ const R=['One place','One place in one year','One event or measurement','One group or category','Not sure yet'];
+ N.push({id:'rowis',row:-1,where:'table',tone:'blue',title:'One row stands for…',q:'Look down the table first.',noIn:true,
+  body:`<div class="nopts">${R.map(o=>`<label><input type="radio" name="rowIs" data-k="rowIs" value="${esc(o)}" ${S.rowIs===o?'checked':''}>${esc(o)}</label>`).join('')}</div><label class="nlab">In my own words<input data-k="rowOwn" value="${esc(S.rowOwn)}" placeholder="one ___"></label>`});
  N.push({id:'read-'+p,row:p,rows:[p],tone:'blue',title:`Read row ${p+1} out loud`,area:true,ph:'In …, … had …',
   q:`Turn row ${p+1} into a real-world sentence, like you’d say it to a friend. Tap any cell in row ${p+1} to drop its value in.`,
   hint:'Start with the values that name things (a place, a year), then add one number and say what it counts.',
@@ -479,8 +483,8 @@ function colNotes(){const j=S.selCol,c=S.A[j],ds=S.ds,F=S.F,N=[],n=nRows(),mean=
  if(c.missing){const r=col.find(i=>String(ds.rows[i][j]??'').trim()==='');if(r!=null)N.push({id:'b'+j,row:r,cells:[[r,j]],tone:'amber',title:`Blank in row ${r+1}`,q:'This cell is empty. What could a blank mean here?',hint:'Not measured? Not reported? Zero?'})}
  return N.sort((a,b)=>a.row-b.row)}
 function noteHTML(no,inl){const th=S.th[no.id]||{msgs:[]};
- return `<div class="note t-${no.tone||'blue'}" data-note="${esc(no.id)}" data-row="${no.row}"><div class="nh"><span class="nbad">${no.num}</span><b>${no.title}</b>${no.row>=0?`<span class="nrow">row ${no.row+1}</span>`:'<span class="nrow">column</span>'}</div>
- <p>${no.q}</p>${th.msgs.map(m=>`<div class="bub ${m.cls||''}">${m.html}</div>`).join('')}
+ return `<div class="note t-${no.tone||'blue'}" data-note="${esc(no.id)}" data-row="${no.row}"><div class="nh"><span class="nbad">${no.num}</span><b>${no.title}</b>${no.row>=0?`<span class="nrow">row ${no.row+1}</span>`:`<span class="nrow">${no.where||'column'}</span>`}</div>
+ <p>${no.q}</p>${no.body||''}${th.msgs.map(m=>`<div class="bub ${m.cls||''}">${m.html}</div>`).join('')}
  ${no.noIn?'':th.done?`<button class="link" data-nopen="${esc(no.id)}">Add another thought</button>`:`<div class="nin">${no.area?`<textarea data-nin rows="2" placeholder="${esc(no.ph||'Your answer…')}" aria-label="Answer to note ${no.num}"></textarea>`:`<input data-nin placeholder="${esc(no.ph||'Your answer…')}" aria-label="Answer to note ${no.num}">`}<div class="row"><button class="pri" data-nsend="${esc(no.id)}">Reply</button><button data-nhint="${esc(no.id)}">Not sure</button>${no.extra||''}</div></div>`}</div>`}
 function gridHTML(N,mode){const ds=S.ds,A=S.A,n=nRows(),sel=mode==='cols'?S.selCol:-1;S.notes={};const keyJ=mode==='rel'&&S.F.mk?S.F.mk.map(c=>c.j):[];
  const cn={},rn={},inl={};N.forEach((no,i)=>{no.num=i+1;S.notes[no.id]=no;(no.cells||[]).forEach(([r,j])=>{const k=r+','+j;(cn[k]=cn[k]||[]).push(no.num)});(no.rows||(no.row>=0?[no.row]:[])).forEach(r=>rn[r]=1);(inl[no.row]=inl[no.row]||[]).push(no)});
@@ -537,12 +541,11 @@ function vRel(){const sd=said();
 
 function vRows(){const ds=S.ds,A=S.A,n=ds.rows.length;
  const facts=A.filter(c=>c.kind!=='number'&&c.kind!=='percent').map(c=>`<span class="fact"><b>${esc(c.name)}</b>: ${c.uniq} value${c.uniq>1?'s':''}${c.uniq===n?', all different':', some repeat'}</span>`).join('');
- const R=['One place','One place in one year (or one time)','One event or measurement','One group or category','Not sure yet'];
+
  return `<section class="step"><div><h2>What does one row stand for?</h2><p class="lead">Answer the notes next to the table.</p></div>
- <div class="q"><h3>One row stands for…</h3><div class="opts">${R.map(o=>`<label><input type="radio" name="rowIs" data-k="rowIs" value="${esc(o)}" ${S.rowIs===o?'checked':''}>${esc(o)}</label>`).join('')}</div>
- <label>In my own words, one row is…<input data-k="rowOwn" value="${esc(S.rowOwn)}" placeholder="e.g. one park and how many of each thing it has"></label></div>
+ ${gridHTML(rowNotes(),'rows')}
  <div class="facts"><span class="fact"><b>${n}</b> rows</span><span class="fact"><b>${ds.cols.length}</b> columns</span>${facts}</div>
- ${gridHTML(rowNotes(),'rows')}${nav()}</section>`}
+ ${nav()}</section>`}
 function vCols(){const done=Object.values(S.cn).filter(o=>o.mean).length;
  return `<section class="step"><div><h2>What does each column mean?</h2><p class="lead">Click a column. Write what it means under its name.</p></div>
  <p class="fact" style="justify-self:start"><b>${done}</b>/${S.A.length} described · <b>${esc(S.A[S.selCol].name)}</b></p>
