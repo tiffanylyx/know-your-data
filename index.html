@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Know Your Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, plain, calm — a camp worksheet that talks back, never a tutor that takes over.
+   IDEA: a metro line; the data is the train, each station is a decision the student makes.
+   PICTURE: the working tool itself — live table, live chart, question cards beside it.
+   COLOUR and TYPE: white ground, metro line colours (blue rows, green columns, amber question, red charts, black export); Figtree.
+   LAYOUT: header, metro line of 5 stations, step content left, decision trail right (stacks below 1050px). */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#eef0f3);--mut:light-dark(#5b626d,#a3aab5);--soft:light-dark(#f3f4f6,#171b22);--line:light-dark(#d7dae0,#2b313b);--card:light-dark(#fff,#141820);
+--blue:#0a5cff;--green:#00a05a;--amber:#ffb400;--red:#e6261f;--k:light-dark(#14171c,#eef0f3)}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:34px;font-weight:800}h2{font-size:30px;font-weight:800}h3{font-size:19px;font-weight:800}h4{font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:600}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+textarea{min-height:64px;resize:vertical}
+label{display:block}
+.band{padding:20px max(4vw,16px)}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--line)}
+.top p{margin:4px 0 0;color:var(--mut)}
+.setup{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.setup label{font-size:14px;font-weight:600;color:var(--mut)}
+.setup select{width:auto;max-width:300px}.setup input{width:170px}
+.up{position:relative;display:inline-flex!important;align-items:center;min-height:44px;padding:8px 14px;border:2px dashed var(--line);border-radius:10px;color:var(--ink)!important;cursor:pointer}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.metro{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:22px max(4vw,16px) 6px}
+.metro button{border:0;background:none;padding:0 4px 8px;text-align:left;border-radius:0;position:relative;min-height:auto}
+.metro button::before{content:"";display:block;height:10px;background:var(--c);margin-bottom:10px}
+.metro .dot{position:absolute;top:-8px;left:6px;width:26px;height:26px;border-radius:50%;border:5px solid var(--c);background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:800}
+.metro .on .dot{background:var(--c);color:#fff}
+.metro b{display:block;font-size:16px}.metro small{color:var(--mut);font-size:13px}
+.metro .done .dot::after{content:"✓";color:var(--c)}.metro .on.done .dot::after{color:#fff}
+.wrap{display:grid;gap:24px;padding:12px max(4vw,16px) 40px}
+@media(min-width:1050px){.wrap{grid-template-columns:minmax(0,1fr) 310px}}
+.step{display:grid;gap:20px}
+.lead{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.q{border:2px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;background:var(--card)}
+.q>p{margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{background:var(--soft);border-radius:8px;padding:6px 10px;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--soft);font-weight:800}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:color-mix(in srgb,var(--blue) 14%,transparent);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.opts label:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.opts input{width:auto;min-height:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:4px 10px;font-weight:600;text-align:left;line-height:1.15}
+.chip small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{border:2px solid var(--line);border-top:8px solid var(--green);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start;background:var(--card)}
+.card header{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.card h3{font-size:17px;overflow-wrap:anywhere}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--soft);white-space:nowrap}
+.k-label,.k-year{background:color-mix(in srgb,var(--amber) 30%,transparent)}
+.k-percent{background:color-mix(in srgb,var(--red) 18%,transparent)}
+.ex{margin:0;color:var(--mut);font-size:14px}
+.flag{border-left:4px solid var(--amber);padding-left:10px;display:grid;gap:6px}
+.flag p{margin:0;font-size:14px}
+.card label,.q label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.take{background:color-mix(in srgb,var(--amber) 22%,transparent);border-radius:10px;padding:10px 14px;font-weight:600}
+.take button{min-height:36px;margin-left:6px}
+.cgrid{display:grid;gap:20px}
+@media(min-width:760px){.cgrid{grid-template-columns:250px minmax(0,1fr)}}
+.ctl{display:grid;gap:16px;align-content:start}
+.fld{display:grid;gap:6px}.fld>span,.fld>label{font-size:14px;font-weight:800}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;padding:6px 10px}
+.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
+.ctl .opts label{padding:6px 10px;font-size:14px;width:100%}
+.ctl .tag{margin-left:auto}
+.view{display:grid;gap:14px;align-content:start}
+.cap{margin:0;font-weight:800}
+.fig{position:relative;min-height:330px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.fig.sm{min-height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{fill:var(--ink);font:12px Figtree,sans-serif}svg .mut{fill:var(--mut);font-size:15px}
+svg .grid{stroke:var(--line)}svg .axis{stroke:var(--ink);stroke-width:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ck{border:2px solid var(--line);border-left:8px solid var(--c,var(--blue));border-radius:12px;padding:14px;display:grid;gap:8px;background:var(--card)}
+.ck p{margin:0}
+.ck .opts label{font-size:14px;padding:6px 10px;min-height:40px}
+.reflect{border-top:2px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.cmp{border:2px solid var(--ink);border-radius:14px;padding:16px;display:grid;gap:12px}
+.two{display:grid;gap:14px}@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.two>div{display:grid;gap:8px;align-content:start}
+.opt{border:2px solid var(--line);border-radius:12px;padding:12px}.opt.on{border-color:var(--ink)}
+.opt p{margin:0;font-size:14px;color:var(--mut)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+aside{border:2px solid var(--line);border-radius:14px;padding:16px;align-self:start;background:var(--soft)}
+@media(min-width:1050px){aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+aside .hint{margin:4px 0 12px;font-size:14px;color:var(--mut)}
+#log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#log li{background:var(--card);border-radius:10px;padding:8px 10px;font-size:14px;display:grid;gap:2px;border-left:6px solid var(--c)}
+#log li.pv{opacity:.7;font-size:13px}
+#log time{font-size:12px;color:var(--mut)}#log i{color:var(--mut)}
+.empty{color:var(--mut);font-size:14px}
+.foot{padding:0 max(4vw,16px) 30px;color:var(--mut);font-size:13px;margin:0}
+.ok{color:var(--green);font-weight:600;font-size:14px}
+tr.hl2 td{background:color-mix(in srgb,var(--amber) 28%,transparent)}
+td.rn,th.rn{color:var(--mut);font-size:12px;text-align:right}
+.pt{border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--card)}
+.pt-h{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--soft);border-bottom:2px solid var(--line)}
+.pt-h small{color:var(--mut);font-size:14px}
+.pt-av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:18px}
+.pt-log{display:grid;gap:8px;padding:14px;max-height:380px;overflow:auto}
+.bub{max-width:88%;padding:10px 12px;border-radius:12px;background:var(--soft);justify-self:start}
+.bub.me{justify-self:end;background:color-mix(in srgb,var(--blue) 15%,transparent)}
+.bub.hint{border:2px dashed var(--amber);background:none}
+.pt-in{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}.pt-in input{flex:1 1 220px;width:auto}
+.pt details{padding:0 14px 14px;font-size:14px;color:var(--mut)}.pt summary{cursor:pointer;font-weight:600;min-height:32px}
+.pt details ul{margin:6px 0;padding-left:20px}
+.fit{display:grid;gap:8px}
+.fitrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 12px;border-left:6px solid var(--c);padding:8px 12px;background:var(--soft);border-radius:8px;font-size:15px}
+.fitrow .s{font-size:12px;font-weight:800;color:var(--mut)}
+.s-found{--c:var(--green)}.s-look{--c:var(--amber)}.s-unk{--c:var(--line)}
+.rel{display:grid;gap:6px;border-left:6px solid var(--green);padding:8px 12px}.rel p{margin:0}
+@media(max-width:600px){.fitrow{grid-template-columns:1fr}}
+@media(min-width:1050px){.wrap.wide{grid-template-columns:minmax(0,1fr)}.wrap.wide aside{position:static;max-height:none}}
+.gwrap{display:grid;gap:16px;align-items:start}
+@media(min-width:900px){.gwrap{grid-template-columns:minmax(0,1fr) 330px}}
+.gscroll{overflow-x:auto;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.grid{border-collapse:separate;border-spacing:0;font-size:14px;width:max-content;min-width:100%}
+.grid th,.grid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;white-space:nowrap;position:relative}
+.grid thead th{background:var(--soft);vertical-align:bottom;white-space:normal;min-width:90px;max-width:170px;font-weight:800}
+.grid th.rn,.grid td.rn{position:sticky;left:0;z-index:2;background:var(--soft);min-width:44px;max-width:60px;text-align:right;color:var(--mut);font-weight:600}
+.grid .tag{display:inline-block;margin-top:4px;font-weight:600}.cname{display:block}
+.grp{display:block;margin-top:4px;font-size:11px;font-weight:700;color:var(--green)}.grp.key{color:#007a94}.grp.tot{color:var(--k)}
+.colbtn{display:block;min-height:36px;padding:2px 0;border:0;background:none;text-align:left;font-weight:800;text-decoration:underline dotted;text-underline-offset:3px;border-radius:4px}
+.dict th{background:color-mix(in srgb,var(--amber) 16%,var(--card));padding:4px}.dict input{min-height:38px;font-size:14px;padding:4px 8px;min-width:120px}
+.grid .sel{background:color-mix(in srgb,var(--green) 10%,var(--card))}.grid thead .sel{background:color-mix(in srgb,var(--green) 22%,var(--soft))}
+.grid tr.pick td{background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.grid tr.nr td.rn{color:var(--ink);font-weight:800;box-shadow:inset 4px 0 0 var(--amber)}
+.grid td.hc{padding-left:26px;outline:2px solid var(--amber);outline-offset:-2px;background:color-mix(in srgb,var(--amber) 20%,var(--card))}
+.grid tr.lit td{background:color-mix(in srgb,var(--blue) 16%,var(--card))}.grid td.lit{outline:3px solid var(--blue);outline-offset:-3px}
+.grid sup.nbad{position:absolute;top:1px;left:2px;font-size:10px;line-height:1}
+.blank{color:var(--mut);font-style:italic;font-size:12px}
+.nbad{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--amber);color:#14171c;font-size:12px;font-weight:800}
+.margin{position:relative;min-height:100px}
+.margin .note{position:absolute;left:0;right:0}
+.note{border:2px solid var(--line);border-left:7px solid var(--c);border-radius:12px;padding:10px 12px;display:grid;gap:8px;background:var(--card);font-size:15px;box-shadow:0 2px 8px rgb(0 0 0/.06)}
+.note p{margin:0}.note .bub{max-width:100%;font-size:14px;padding:8px 10px}
+.note .nh{display:flex;align-items:center;gap:8px}.note .nh b{flex:1;line-height:1.2}.nrow{font-size:12px;color:var(--mut);white-space:nowrap}
+.note .nin{display:grid;gap:6px}.note textarea{min-height:56px}.note .row button{min-height:40px;padding:6px 10px;font-size:14px}
+.note .link{border:0;background:none;padding:0;min-height:32px;text-decoration:underline;justify-self:start;font-size:14px}
+.t-blue{--c:var(--blue)}.t-amber{--c:var(--amber)}.t-green{--c:var(--green)}.t-red{--c:var(--red)}
+.grid tr.inl,.inl-top{display:none}
+.grid tr.inl td{white-space:normal;background:var(--soft);padding:8px}
+.stick{position:sticky;left:8px;width:min(520px,calc(100vw - 64px))}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.tools .seg{flex:none}
+.sw{width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.board{position:relative;display:grid;gap:14px;border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--soft)}
+.vs{display:grid;gap:18px;align-items:start}@media(min-width:1000px){.vs{grid-template-columns:minmax(330px,400px) minmax(0,1fr)}}
+.side{display:grid;gap:14px;align-content:start}
+.plan{gap:12px}.vc{border:2px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;background:var(--card)}.vc.hit{border-color:var(--blue)}.vc.used{box-shadow:inset 6px 0 0 var(--red)}.vc.miss{border-style:dashed;border-color:var(--amber)}
+.vh{display:flex;gap:8px;align-items:center;justify-content:space-between}.vc p{margin:0}.vhit{font-size:14px;color:var(--blue);font-weight:600}.vpos{font-size:14px}.vw{margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px}.vw li::marker{color:var(--amber)}
+.vrole{display:grid;gap:6px}.vrole select,.vrole input{min-height:40px;font-size:15px}.vsec{margin:4px 0 0;font-weight:800;font-size:14px}
+.vmore summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}.vmore[open]{display:grid;gap:8px}
+.glegend{margin:0;font-size:14px;color:var(--mut)}
+.dnotes{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding-bottom:12px}
+.dnotes{display:grid;gap:12px;align-content:start}
+.dn{position:relative;background:var(--card);border-radius:8px;border-top:6px solid var(--c);padding:8px 10px 18px;font-size:14px;box-shadow:0 2px 6px rgb(0 0 0/.08)}
+.dn p{margin:4px 0 0;overflow-wrap:anywhere;line-height:1.35}
+.hdl{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:var(--c);border:5px solid var(--card);box-shadow:0 0 0 2px var(--c);cursor:grab;touch-action:none}
+.hdl.armed{outline:4px solid var(--ink);outline-offset:3px}
+.armtip{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);background:#14171c;color:#fff;padding:6px 12px;border-radius:999px;font-size:14px;pointer-events:none}.armtip[hidden]{display:none}
+.canvas{position:relative;background:#fff;color-scheme:light;border-radius:10px;border:2px solid var(--line);aspect-ratio:800/480;touch-action:none;overflow:hidden}
+.canvas svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.canvas .guide{fill:none;stroke:#c9ced6;stroke-width:3;stroke-dasharray:10 9}
+.stx{font:600 24px Figtree,sans-serif}.pin{cursor:move}
+.pinl{fill:#fff;font:800 13px Figtree,sans-serif;pointer-events:none}.pint{font:700 16px Figtree,sans-serif;fill:#14171c;paint-order:stroke;stroke:#fff;stroke-width:5px;pointer-events:none}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pinask{position:absolute;z-index:5;display:flex;gap:6px;background:var(--card);padding:6px;border-radius:10px;box-shadow:0 6px 20px rgb(0 0 0/.22);width:min(330px,80vw)}
+.skgrid{display:grid;gap:16px;align-items:start}@media(min-width:900px){.skgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.links{display:grid;gap:6px}.lk{border-left:6px solid var(--c);padding:6px 10px;background:var(--soft);border-radius:8px;font-size:14px}
+.peek{display:grid;gap:8px;justify-items:start}
+.under{position:absolute;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none}.under[hidden]{display:none}
+.chg{border:2px dashed var(--ink);border-radius:10px;padding:8px 12px;font-size:14px;background:var(--soft)}
+.tools button[data-trace].on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.peek .fig{width:100%}
+.thumb{width:260px;max-width:100%;border:2px solid var(--line);border-radius:8px;background:#fff;display:block;margin:6px 0}
+@media(max-width:899px){.margin{display:none}.grid tr.inl{display:table-row}.inl-top{display:block;margin-bottom:10px}}
+@media(max-width:600px){h1{font-size:28px}h2{font-size:24px}.metro small{display:none}.metro b{font-size:13px}.setup input,.setup select{width:100%;max-width:none}.setup label{flex:1 1 100%}}
+@media(prefers-reduced-motion:no-preference){.ck,.cmp{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div><h1>Know Your Data</h1><p>Understand your dataset before you chart it. You make every choice.</p></div>
+  <div class="setup">
+    <label>Dataset<select id="dsSel"></select></label>
+    <label class="up">Upload a CSV<input type="file" id="file" accept=".csv,text/csv"></label>
+    <label>Team code<input id="team" placeholder="e.g. T3 (no names)" maxlength="12"></label>
+  </div>
+</header>
+<nav class="metro" id="metro" aria-label="Steps"></nav>
+<div class="wrap">
+  <main id="main"></main>
+  <aside><h2 style="font-size:20px">Decision trail</h2><p class="hint">Every choice you make shows up here, with your reason.</p><ol id="log"></ol></aside>
+</div>
+<p class="foot">Prototype. The example datasets are made up but shaped like camp datasets. Nothing leaves this page.</p>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const s=String(v??'').trim().replace(/[,%$]/g,'');return s===''?NaN:Number(s)};
+const fmt=n=>n==null||isNaN(n)?'—':(Number.isInteger(n)||Math.abs(n)>=100?Math.round(n).toLocaleString():n.toFixed(1));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+
+/* ---------- example datasets (made up, camp-shaped) ---------- */
+function makeAQI(){seed=11;const cs=['Fulton','DeKalb','Cobb','Gwinnett','Clayton','Henry','Cherokee','Forsyth','Douglas','Paulding','Rockdale','Fayette','Coweta'];
+ const urban=['Fulton','DeKalb','Clayton','Cobb','Gwinnett'];const rows=[];
+ for(const y of [2024,2025])for(const c of cs){let d=y===2024?366:365;if(c==='Rockdale')d=y===2024?182:179;if(c==='Paulding'&&y===2025)d=301;
+  const u=urban.includes(c);const good=Math.round(d*(u?.5+rnd()*.12:.64+rnd()*.14));const usg=u?ri(3,12):ri(0,4);const unh=u?ri(0,3):(rnd()<.3?1:0);const vu=c==='Fulton'&&y===2025?1:0;
+  rows.push([y,c,d,good,d-good-usg-unh-vu,usg,unh,vu,(c==='Paulding'&&y===2025)?'':Math.round(u?44+rnd()*10:34+rnd()*9)].map(String))}
+ return {name:'County air quality days (wide table)',cols:['Year','County','Days with AQI','Good Days','Moderate Days','Unhealthy for Sensitive Groups Days','Unhealthy Days','Very Unhealthy Days','Median AQI'],rows}}
+function makeHealth(){seed=23;const cs=['Fulton','DeKalb','Cobb','Gwinnett','Clayton'];const rows=[];let id=1001;
+ for(let d=1;d<=10;d++)for(const c of cs){if(rnd()<.12)continue;const aqi=ri(28,48)+(rnd()<.35?ri(20,70):0)+(d===6||d===7?ri(30,60):0);
+  const cat=aqi<=50?'Good':aqi<=100?'Moderate':aqi<=150?'Unhealthy for Sensitive Groups':'Unhealthy';
+  rows.push([String(id++),'2025-06-'+String(d).padStart(2,'0'),c,String(aqi),cat,rnd()<.06?'':Math.min(10,aqi/16+rnd()*1.5).toFixed(1),String(Math.max(0,Math.round(aqi/12+ri(-4,4))))])}
+ return {name:'Air quality health impact records',cols:['Record ID','Date','County','AQI','AQI Category','Health Impact Score','Resp. ER Visits'],rows}}
+function makeMH(){const d=[['Anxiety',31],['Depression',24],['ADHD',17],['Behavior problems',14],['PTSD',11],['Substance use',8],['Sleep problems',6]];
+ return {name:'Juvenile mental health conditions (%)',cols:['Condition','Percent of Youth','Survey Year'],rows:d.map(([a,b])=>[a,String(b),'2023'])}}
+const DS={aqi:makeAQI(),health:makeHealth(),mh:makeMH()};
+
+/* ---------- state ---------- */
+const STEPS=[{t:'Rows',s:'What is one row?',c:'var(--blue)'},{t:'Columns',s:'What does each mean?',c:'var(--green)'},{t:'Relationships',s:'Rows + columns',c:'#00a3c4'},{t:'Question',s:'Domain + Purpose',c:'var(--amber)'},{t:'Sketch',s:'Visual, tied to DPV',c:'var(--red)'},{t:'To Tableau',s:'Shape + copy',c:'var(--k)'}];
+const S={step:0,team:'',log:[]};
+const fresh=()=>Object.assign(S,{rowIs:'',rowOwn:'',rowSent:'',rowPick:0,cn:{},dom:'',pur:'',aud:'',take:'',ck:{},say:'',sup:'',tries:[],shape:'wide',shapeWhy:'',shapeLocked:false,kname:'Kind',vname:'Value',cmp:null,lastPv:'',pt:{},hl:[],relAns:{},pred:'',th:{},notes:{},sk:skFresh(),roles:{},rwhy:{},relFinal:''});
+
+function analyze(ds){return ds.cols.map((name,j)=>{const vals=ds.rows.map(r=>(r[j]??'').trim());const filled=vals.filter(v=>v!=='');const nums=filled.map(num);
+ const numeric=filled.length>0&&nums.every(n=>!isNaN(n));const uniq=new Set(filled).size;const ints=numeric&&nums.every(Number.isInteger);
+ const isYear=numeric&&ints&&nums.every(n=>n>=1900&&n<=2100)&&(/year/i.test(name)||uniq<=30);
+ const isId=!isYear&&/(^|\W)id$|\bid\b|record|code$/i.test(name)&&uniq===filled.length;
+ const isPct=numeric&&(/percent|%|pct|share/i.test(name)||filled.some(v=>v.includes('%')));
+ const abbr=name.match(/\b[A-Z]{2,}\b|\b[A-Za-z]+\./g);
+ return {name,j,numeric,uniq,kind:isId?'label':isYear?'year':numeric?(isPct?'percent':'number'):'words',zeros:numeric?nums.filter(n=>n===0).length:0,missing:vals.length-filled.length,abbr,confusing:!!abbr||name.length>24,sample:[...new Set(filled)].slice(0,3)}})}
+const KL={words:'words',year:'year (time)',label:'label number',number:'number',percent:'percent'};
+
+function load(ds,why){S.ds=ds;S.A=analyze(ds);fresh();S.F={...keys(),rels:sumRels()};{const f=S.A.findIndex(c=>(c.kind==='number'||c.kind==='percent')&&(c.confusing||c.zeros||c.missing));S.selCol=f>=0?f:0}
+ const firstCat=S.A.find(c=>c.kind==='words'),firstNum=S.A.find(c=>c.kind==='number'||c.kind==='percent');
+ const good=S.A.find(c=>/good/i.test(c.name));
+ S.chart={mark:'bar',cat:'',vals:[],agg:'sum',fCol:'',fVal:''};
+ S.stack=S.A.filter(c=>c.kind==='number'||c.kind==='percent').map(c=>c.j);
+ S.step=0;log(0,'Opened dataset',ds.name,why||'');render()}
+
+function log(step,what,dec,why,pv){S.log.unshift({t:new Date(),step,what,dec:String(dec??''),why:String(why??''),pv:!!pv});renderLog()}
+function renderLog(){$('#log').innerHTML=S.log.length?S.log.map(e=>`<li class="${e.pv?'pv':''}" style="--c:${STEPS[e.step].c}"><time>${e.t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ${STEPS[e.step].t}</time><span><b>${esc(e.what)}:</b> ${esc(e.dec)}</span>${e.why?`<i>Why: ${esc(e.why)}</i>`:''}</li>`).join(''):'<li class="empty" style="--c:var(--line)">No choices yet.</li>'}
+
+/* ---------- structure facts (computed by rules; the partner only sees these) ---------- */
+function combos(a,k){if(k===0)return[[]];if(a.length<k)return[];const[h,...t]=a;return[...combos(t,k-1).map(c=>[h,...c]),...combos(t,k)]}
+function keys(){const rows=S.ds.rows.slice(0,3000),n=rows.length;const uniq=cs=>new Set(rows.map(r=>cs.map(c=>r[c.j]).join('\u0001'))).size===n;
+ const cand=S.A.filter(c=>c.kind==='words'||c.kind==='year').slice(0,12);let mk=null;
+ for(let k=1;k<=3&&!mk;k++)for(const cs of combos(cand,k))if(uniq(cs)){mk=cs;break}
+ return {mk,id:S.A.find(c=>c.kind==='label'&&c.uniq===S.ds.rows.length)||null}}
+function sumRels(){const nums=S.A.filter(c=>c.kind==='number'),rows=S.ds.rows.slice(0,3000),out=[];
+ for(const t of nums){const o=nums.filter(c=>c.j!==t.j);if(o.length>10)continue;
+  for(let m=3;m<(1<<o.length);m++){let bits=0;for(let x=m;x;x>>=1)bits+=x&1;if(bits<2)continue;const sub=o.filter((_,i)=>m>>i&1);
+   if(rows.some(r=>num(r[t.j])>0)&&rows.every(r=>{const tv=num(r[t.j]);return isNaN(tv)||Math.abs(sub.reduce((a,c)=>a+(num(r[c.j])||0),0)-tv)<.01})){out.push({total:t,parts:sub});break}}}
+ return out}
+const SYN=c=>{const w=c.name.toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2);const s=new Set(w.flatMap(x=>[x,x.replace(/ies$/,'y').replace(/s$/,'')]));
+ if(c.kind==='year')['year','annual','time'].forEach(x=>s.add(x));if(/date/i.test(c.name))['day','date','daily'].forEach(x=>s.add(x));
+ if(/county|place|city|park|school|state|neighborhood/i.test(c.name))['place','county','area'].forEach(x=>s.add(x));return[...s]};
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const hasVal=(t,v)=>{v=String(v??'').trim().toLowerCase();if(!v)return false;return /^[\d.]+$/.test(v)?new RegExp('(^|[^0-9.])'+escRe(v)+'([^0-9.]|$)').test(t):t.includes(v)};
+const mentions=(t,c)=>{t=t.toLowerCase();return SYN(c).some(w=>new RegExp('\\b'+w).test(t))||((c.kind==='words'||c.kind==='year')&&S.ds.rows.slice(0,3000).some(r=>String(r[c.j]).length>=3&&hasVal(t,r[c.j])))};
+const stem=w=>w.replace(/ies$/,'y').replace(/s$/,'');
+const known=w=>{w=w.toLowerCase();const st=stem(w);return S.A.some(c=>SYN(c).some(x=>x===w||x===st))||S.A.some(c=>c.kind==='words'&&S.ds.rows.slice(0,3000).some(r=>String(r[c.j]).toLowerCase().split(/\W+/).some(x=>x===w||stem(x)===st)))};
+const STOP=new Set(('the a an of in on at to for and or is are was were do does did how what which who why when where will would can could should there their this that these those with from by about than then more most less least many much number numbers have has had be been it its my our your we you they me between over under each every per want see show tell data table question change compare percent happen increase decrease higher lower trend because cause better worse worst best biggest smallest different affect effect time year years getting most kind people think know like').split(' '));
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+function findPair(same,diff){const rows=S.ds.rows,n=Math.min(rows.length,600);for(let i=0;i<n;i++)for(let k=i+1;k<n;k++)if(same.every(c=>rows[i][c.j]===rows[k][c.j])&&diff.some(c=>rows[i][c.j]!==rows[k][c.j]))return[i,k];return null}
+const numCols=()=>S.A.filter(c=>c.kind==='number'||c.kind==='percent');
+const hits=(t,c)=>SYN(c).filter(w=>new RegExp('\\b'+w).test(t.toLowerCase())).length;
+const byHits=(t,cs)=>cs.filter(c=>mentions(t,c)).sort((a,b)=>hits(t,b)-hits(t,a));
+
+/* ---------- thinking partner prompts: ask, point to evidence, never grade ---------- */
+function rowPrompts(){const F=S.F,ds=S.ds,t=(S.rowOwn+' '+(S.rowIs==='Not sure yet'?'':S.rowIs)).trim(),P=[];S.hl=[];
+ if(!t)return[{html:`Let's look at row 1 together. Read its first two values aloud: <b>${esc(ds.rows[0][0])}</b>, <b>${esc(ds.rows[0][1]??'')}</b>. What do they name?`,hint:'Values that name things (a place, a year, a category) often tell you what a row is about.'}];
+ const pct=S.A.find(c=>c.kind==='percent');
+ if(pct&&/person|kid|student|youth|people|child|someone|individual/i.test(t))P.push({html:`If one row were one person, could one person have <b>${esc(ds.cols[pct.j])} = ${esc(ds.rows[0][pct.j])}</b>? What is that number out of?`,hint:`Percents describe a group. Look at what the ${esc(ds.cols[pct.j])} column is a percent of.`});
+ if(F.mk){const miss=F.mk.filter(c=>!mentions(t,c)),got=F.mk.filter(c=>mentions(t,c));
+  if(miss.length&&got.length){const pr=findPair(got,miss);if(pr){S.hl=pr;P.push({html:`You said one row is “${esc(t)}”. Look at rows <b>${pr[0]+1}</b> and <b>${pr[1]+1}</b> (highlighted in yellow): both have ${got.map(c=>`${esc(c.name)} = <b>${esc(ds.rows[pr[0]][c.j])}</b>`).join(', ')}. What's different between them?`,hint:`Compare the ${miss.map(c=>esc(c.name)).join(' and ')} column${miss.length>1?'s':''} in those two rows.`})}}
+  else if(miss.length)P.push({html:'Which column tells you <i>which</i> thing a row is about? Try finishing: “Each row is one ___.”',hint:`Look at columns with words or years, like ${F.mk.map(c=>esc(c.name)).join(', ')}.`});
+  else{const m=numCols()[0],last=F.mk[F.mk.length-1];if(m&&F.mk.length>1)P.push({html:`You named ${F.mk.map(c=>esc(c.name)).join(' + ')}. One to think about: if you added up <b>${esc(m.name)}</b> for every row with the same ${esc(F.mk[0].name===last.name?F.mk[1].name:last.name)}, what would that total cover?`,hint:'Count how many rows share one value.'});
+   else if(m)P.push({html:`If you added up <b>${esc(m.name)}</b> down the whole column, what would that total mean in real life?`,hint:`Look at what one row of ${esc(m.name)} counts.`})}}
+ if(F.id&&!mentions(t,F.id))P.push({html:`There's also <b>${esc(F.id.name)}</b>, with a different number in every row. What is it for? Would a bigger ${esc(F.id.name)} mean “more” of anything?`,hint:'Think of jersey numbers or ticket numbers.'});
+ if(!P.length)P.push({html:'Read your answer to a teammate. Would they picture the same thing when they look at row 1?',hint:''});return P}
+function sentPrompts(s){const r=S.ds.rows[S.rowPick],t=s.toLowerCase(),P=[],has=c=>hasVal(t,r[c.j]);
+ const kc=(S.F.mk||[]).filter(c=>!has(c));
+ if(kc.length)P.push({html:`Your sentence doesn't say which <b>${kc.map(c=>esc(c.name)).join(' or ')}</b>. Could a reader tell which row you mean?`,hint:`In this row, ${kc.map(c=>`${esc(c.name)} is ${esc(r[c.j])}`).join(', ')}.`});
+ const ms=numCols().filter(has);
+ if(!ms.length)P.push({html:'Which number from this row is in your sentence?',hint:'Pick one number column and say what it counts.'});
+ else if(!SYN(ms[0]).some(w=>t.includes(w)))P.push({html:`Your sentence has <b>${esc(r[ms[0].j])}</b>. ${esc(r[ms[0].j])} what? Say what it counts or measures.`,hint:`It comes from the “${esc(ms[0].name)}” column.`});
+ if(!P.length){const m=numCols().find(c=>!has(c));P.push({html:m?`You named the row and the number. Now try the same row with another column: what does <b>${esc(m.name)} = ${esc(r[m.j]||'(blank)')}</b> say?`:'Would a teammate picture the same thing?',hint:m?'Use the same start as your first sentence.':''})}
+ return P}
+function colPrompts(j){const c=S.A[j],ds=S.ds,P=[],mean=(S.cn[j]||{}).mean||'';const rT=S.F.rels.find(r=>r.total.j===j),rP=S.F.rels.find(r=>r.parts.some(p=>p.j===j));const i=Math.min(2,ds.rows.length-1);
+ if(mean&&(c.kind==='number'||c.kind==='percent'))P.push({html:`Let's test your meaning on a real row. Row ${i+1} says <b>${esc(c.name)} = ${esc(ds.rows[i][j]||'(blank)')}</b>. Does “${esc(mean)}” still make sense with that number?`,hint:`Read it as a sentence: “In row ${i+1}, ${esc(ds.rows[i][j])} …”`});
+ if(rT)P.push({html:`In every row, ${rT.parts.map(p=>`<b>${esc(p.name)}</b>`).join(' + ')} add up to <b>${esc(c.name)}</b>. What does that tell you about how these columns are related?`,hint:`Check row 1: ${rT.parts.map(p=>esc(ds.rows[0][p.j])).join(' + ')} = ${esc(ds.rows[0][j])}.`});
+ else if(rP)P.push({html:`<b>${esc(c.name)}</b> is one of the columns that add up to <b>${esc(rP.total.name)}</b> in every row. If you made a pie of these columns, what would the whole circle be?`,hint:`Check row 1: ${rP.parts.map(p=>esc(ds.rows[0][p.j])).join(' + ')} = ${esc(ds.rows[0][rP.total.j])}.`});
+ if(c.kind==='label')P.push({html:`${esc(c.name)} is different in every row. If one row has ${esc(ds.rows[0][j])} and another has ${esc(ds.rows[ds.rows.length-1][j])}, is the second one “more” of anything?`,hint:'Labels name things; amounts measure things.'});
+ if(c.kind==='percent'){const tot=ds.rows.reduce((a,r)=>a+(num(r[j])||0),0);P.push({html:`Down this column the percents add up to <b>${fmt(tot)}%</b>. ${Math.abs(tot-100)>.5?'If each row were a separate slice of one group, they would add up to 100%. What could explain the difference?':'What group are they a percent of?'}`,hint:'Could one person be counted in more than one row?'})}
+ if(c.kind==='year')P.push({html:`If you combined rows from ${esc([...new Set(ds.rows.map(r=>r[j]))].slice(0,3).join(' and '))}, what stretch of time would your numbers cover?`,hint:'Count how many different years are in the table.'});
+ if(!P.length)P.push({html:`How would you explain <b>${esc(c.name)}</b> to someone who has never seen this table?`,hint:'Use one value from row 1 as an example.'});return P}
+function fit(q){const ds=S.ds,A=S.A,F=S.F,it=[];if(!q)return it;const t=q.toLowerCase();
+ const meas=byHits(t,numCols()),cats=A.filter(c=>(c.kind==='words'||c.kind==='year')&&mentions(t,c));
+ it.push(meas.length?{s:'found',l:'A number that could answer it',d:meas.map(c=>esc(c.name)).join(', ')}:{s:'look',l:'A number that could answer it',d:'No number column matched your question.',p:{html:'Which column holds the number that would answer your question?',hint:`The number columns are: ${numCols().map(c=>esc(c.name)).join(', ')}.`}});
+ const yrs=q.match(/\b(19|20)\d{2}\b/g)||[],yc=A.find(c=>c.kind==='year');
+ if(yrs.length){const have=new Set(yc?ds.rows.map(r=>r[yc.j]):[]),miss=yrs.filter(y=>!have.has(y));it.push(miss.length?{s:'look',l:'The years you mention',d:`${miss.join(', ')}: ${yc?`not in the table (it has ${[...have].sort().join(', ')})`:'there is no year column'}`,p:{html:`Your question mentions <b>${esc(miss.join(', '))}</b>. Which years does this table cover? What would you need to answer it for ${esc(miss[0])}?`,hint:yc?`Look at the ${esc(yc.name)} column.`:'Is any column about time?'}}:{s:'found',l:'The years you mention',d:yrs.join(', ')})}
+ const first=(q.trim().match(/^\S+/)||[''])[0],caps=[...new Set(q.match(/\b[A-Z][a-z]{2,}\b/g)||[])].filter(w=>w!==first&&!known(w));
+ if(caps.length){const wc=A.find(c=>c.kind==='words');it.push({s:'look',l:'Names in your question',d:`${caps.join(', ')}: not found in the table`,p:{html:`You mention <b>${esc(caps[0])}</b>, but “${esc(caps[0])}” isn't in the table. Which rows would stand for ${esc(caps[0])}?`,hint:wc?`The ${esc(wc.name)} column has values like ${esc(wc.sample.join(', '))}.`:''}})}
+ const type=/\bwhy\b|cause|because|reason|affect|effect|lead to/.test(t)?'why':/chang|increas|decreas|over time|trend|grow|getting|went (up|down)/.test(t)?'time':/percent|share|portion|part of|out of|fraction|proportion/.test(t)?'part':/\bmore\b|\bless\b|\bmost\b|least|compar|than|\bvs\b|higher|lower|best|worst|biggest|smallest|rank/.test(t)?'compare':/how many|count|number of/.test(t)?'count':'';
+ const tc=A.find(c=>c.kind==='year'||/date|month/i.test(c.name));
+ if(type==='why')it.push({s:'unk',l:'A “why” question',d:'A table can show what happened. It may not show why.',p:{html:'This table can show <i>what</i> the numbers are. Which column, if any, would show <i>why</i>? What else might you need to find out?',hint:'A reason usually needs information that isn’t in the table.'}});
+ if(type==='time'){const nv=tc?new Set(ds.rows.map(r=>r[tc.j])).size:0;it.push(tc&&nv>1?{s:'found',l:'Change over time',d:`${esc(tc.name)} has ${nv} different values`}:{s:'look',l:'Change over time',d:tc?`${esc(tc.name)} has only one value`:'No time column found',p:{html:`To see change, you need at least two points in time. ${tc?`How many different ${esc(tc.name)} values are there?`:'Which column tells you when?'}`,hint:tc?`Look at the ${esc(tc.name)} column.`:'Look for a year, date or month column.'}})}
+ if(type==='compare'){const c0=cats[0]||A.find(c=>c.kind==='words');it.push(c0?{s:'found',l:'A comparison',d:`Groups could come from ${esc(c0.name)} (${c0.uniq} values)`,p:{html:`You're comparing. Which ${esc(c0.name)} values, and by which number?`,hint:`There are ${c0.uniq} different ${esc(c0.name)} values in ${ds.rows.length} rows.`}}:{s:'look',l:'A comparison',d:'Which groups are you comparing?'})}
+ if(type==='part'){const pc=A.find(c=>c.kind==='percent'),tot=pc?ds.rows.reduce((a,r)=>a+(num(r[pc.j])||0),0):0;it.push({s:pc?(Math.abs(tot-100)>.5?'look':'found'):F.rels.length?'found':'unk',l:'Part of a whole',d:pc?`${esc(pc.name)} adds up to ${fmt(tot)}% down the column`:F.rels.length?`${F.rels[0].parts.length} columns add up to ${esc(F.rels[0].total.name)}`:'What is the whole?',p:{html:'What is the <i>whole</i> in your question, and what are the parts? Do the parts in this table add up to it?',hint:pc?`Add up the ${esc(pc.name)} column.`:F.rels.length?`Check: do ${F.rels[0].parts.map(p=>esc(p.name)).join(' + ')} equal ${esc(F.rels[0].total.name)}?`:''}})}
+ if(type==='count')it.push({s:'unk',l:'A “how many” question',d:'Count rows, or add up a number column?',p:{html:'“How many” could mean counting rows or adding up a number column. Which one fits, given what one row is?',hint:`You said one row is: ${esc(S.rowOwn||S.rowIs||'(not answered yet; see Rows)')}`}});
+ if(F.mk&&F.mk.length>1){const named=F.mk.filter(c=>mentions(t,c)),m=F.mk.filter(c=>!mentions(t,c));if(named.length&&m.length)it.push({s:'look',l:'Rows vs. your question',d:`Your question is about a ${named.map(c=>esc(c.name)).join(', ')}, but rows are also split by ${m.map(c=>esc(c.name)).join(', ')}`,p:{html:`Each ${esc(named[0].name)} shows up in several rows, one per ${esc(m[0].name)}. Do you mean one ${esc(m[0].name)}, or all of them together?`,hint:`Count the rows with the same ${esc(named[0].name)}.`}})}
+ const words=[...new Set(t.match(/[a-z]{4,}/g)||[])].filter(w=>!STOP.has(w)&&!known(w)&&!caps.some(c=>c.toLowerCase()===w)).slice(0,3);
+ if(words.length)it.push({s:'unk',l:'Words not in the table',d:words.join(', '),p:{html:`I couldn't find <b>${esc(words.join(', '))}</b> in the table. Is there a column that stands for ${words.length>1?'them':'it'}, or would you need more data?`,hint:'Check the column names and the words inside the table.'}});
+ return it}
+function takePrompts(){const t=S.take,tl=t.toLowerCase(),P=[];if(!t)return P;
+ if(/\?\s*$/.test(t))P.push({html:'This sounds like a question. What do you want your audience to <i>walk away knowing</i>?',hint:'Try starting with “I want my audience to see that…”'});
+ const pw=new Set((S.pur.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!STOP.has(w)).map(stem)),tw=(tl.match(/[a-z]{4,}/g)||[]).filter(w=>!STOP.has(w)).map(stem);
+ if(S.pur&&!tw.some(w=>pw.has(w)))P.push({html:`Your takeaway and your question don't share any words. Does “${esc(t)}” answer “${esc(S.pur)}”?`,hint:'A takeaway is usually the answer to your question.'});
+ const cols=byHits(tl,numCols());
+ P.push({html:cols.length?`Which rows of <b>${esc(cols[0].name)}</b> would show this? Would you add them up, average them, or show each one?`:'Which column in the table would show this?',hint:`Think about what one row is: ${esc(S.rowOwn||S.rowIs||'(see Rows)')}.`});
+ const cat=S.A.find(c=>c.kind==='words'),m=cols[0]||numCols()[0];
+ if(cat&&m)P.push({kind:'predict',html:`Before you chart, make a guess. Which <b>${esc(cat.name)}</b> do you think will be highest for <b>${esc(m.name)}</b>, and why?`,hint:'There’s no right answer. You’ll compare your guess with the chart later.'});
+ return P}
+function audPrompts(){const conf=S.A.filter(c=>c.confusing);return[{html:conf.length?`Will ${esc(S.aud)} know what “${esc(conf[0].name)}” means? How would you say it in their words?`:`What does ${esc(S.aud)} already know about this topic? What would surprise them?`,hint:'Your chart title and labels can use your audience’s words.'}]}
+
+const RULES=['Never says right or wrong, and never gives the answer.','Every question points to evidence in the table: row numbers, values, column names.','“I’m not sure” gives a hint about where to look, not what to think.','Never changes the data, picks a chart, or writes for the student.','In this demo the questions come from fixed rules. A real AI would get the same facts and rules and only word the questions.'];
+function factsHTML(){const F=S.F;const f=[];
+ f.push(F.mk?`Each row has a different combination of <b>${F.mk.map(c=>esc(c.name)).join(' + ')}</b>.`:'No combination of word/year columns makes each row unique.');
+ if(F.id)f.push(`<b>${esc(F.id.name)}</b> is a label that is different in every row.`);
+ F.rels.forEach(r=>f.push(`${r.parts.map(p=>esc(p.name)).join(' + ')} = <b>${esc(r.total.name)}</b> in every row.`));
+ S.A.filter(c=>c.kind==='percent').forEach(c=>{const tot=S.ds.rows.reduce((a,r)=>a+(num(r[c.j])||0),0);f.push(`<b>${esc(c.name)}</b> adds up to ${fmt(tot)}% down the column.`)});
+ return f.map(x=>`<li>${x}</li>`).join('')}
+function ptHTML(st){const p=S.pt[st]||{msgs:[]};const intro='Write your question and I’ll help you check whether this table can answer it.';
+ return `<div class="pt" id="pt"><div class="pt-h"><span class="pt-av" aria-hidden="true">?</span><div><b>Thinking partner</b><br><small>${intro}</small></div><span class="tag" style="margin-left:auto">simulated AI</span></div>
+ <div class="pt-log" aria-live="polite">${p.msgs.length?p.msgs.map(m=>`<div class="bub ${m.cls||''}">${m.html}</div>`).join(''):'<p class="empty" style="margin:0">Answer the questions above and I’ll respond here.</p>'}${p.typing?'<div class="bub">…</div>':''}</div>
+ <div class="pt-in"><input id="ptIn" placeholder="Answer in your own words" aria-label="Reply to the thinking partner"><button class="pri" data-pt="send">Reply</button><button data-pt="unsure">I’m not sure</button><button data-pt="more">Another question</button></div>
+ <details><summary>How the partner decides</summary><ul>${RULES.map(r=>`<li>${r}</li>`).join('')}</ul><b>Facts it can see about this table</b><ul>${factsHTML()}</ul></details></div>`}
+function renderPt(st){if(S.step!==st)return;const b=$('#pt');if(!b)return;b.outerHTML=ptHTML(st);const l=$('#pt .pt-log');if(l)l.scrollTop=l.scrollHeight}
+const ptState=st=>S.pt[st]||(S.pt[st]={msgs:[],queue:[],last:null});
+function ptAsk(st,q){const p=ptState(st);p.msgs.push({html:q.html});p.last=q;log(st,'Partner asked',strip(q.html),'',true)}
+function ptNew(st,P){const p=ptState(st);if(!P.length)return;if(p.pend===P[0].html||(p.last&&p.last.html===P[0].html))return;p.pend=P[0].html;p.queue=P.slice(1);p.typing=true;renderPt(st);setTimeout(()=>{p.typing=false;p.pend=null;ptAsk(st,P[0]);renderPt(st)},450)}
+function ptAct(kind){const st=S.step,p=ptState(st);
+ if(kind==='send'){const v=$('#ptIn').value.trim();if(!v)return;p.msgs.push({cls:'me',html:esc(v)});log(st,'Replied to partner',v,p.last?'To: '+strip(p.last.html):'');
+  if(p.last&&p.last.kind==='predict')S.pred=v;
+  if(p.queue.length){const q=p.queue.shift();p.typing=true;renderPt(st);setTimeout(()=>{p.typing=false;ptAsk(st,q);renderPt(st)},450)}
+  else{p.msgs.push({html:'Thanks. That’s your call. Keep it in mind as you go.'});p.last=null;renderPt(st)}}
+ if(kind==='unsure'){p.msgs.push({cls:'me',html:'I’m not sure.'});p.msgs.push({cls:'hint',html:p.last&&p.last.hint?`Here’s where to look: ${p.last.hint}`:'Take your time. Look at row 1 and say what you see.'});log(st,'Asked partner for a hint',p.last?strip(p.last.html):'','',true);renderPt(st)}
+ if(kind==='more'){if(p.queue.length)ptAsk(st,p.queue.shift());else{p.msgs.push({html:'That’s all my questions for now. Change your answers above and I’ll have new ones.'});p.last=null}renderPt(st)}}
+
+/* ---------- helpers ---------- */
+const filtered=sp=>sp.fCol!==''&&sp.fVal!==''?S.ds.rows.filter(r=>r[+sp.fCol]===sp.fVal):S.ds.rows;
+const diffs=rows=>S.A.filter(c=>['words','year','label'].includes(c.kind)).map(c=>({c,n:new Set(rows.map(r=>r[c.j])).size})).filter(o=>o.n>1).slice(0,3).map(o=>`${o.n} different <b>${esc(o.c.name)}</b>`).join(', ');
+function descSpec(sp){const vn=sp.vals.map(j=>S.ds.cols[j]).join(' + ')||'(no numbers)';const cat=sp.cat==='__cols__'?'column':S.ds.cols[+sp.cat];
+ const ag={sum:'rows added up',avg:'rows averaged',count:'rows counted',none:'one per row'}[sp.agg];const f=sp.fCol!==''&&sp.fVal!==''?`, only ${S.ds.cols[+sp.fCol]} = ${sp.fVal}`:'';
+ return `${cap(sp.mark)} of ${vn} by ${cat} (${ag}${f})`}
+
+function compute(sp){const rows=filtered(sp);const A=S.A;
+ if(!sp.vals.length)return {msg:'Pick at least one number to see a chart.'};
+ const red=arr=>{if(sp.agg==='count')return arr.filter(v=>String(v).trim()!=='').length;const ns=arr.map(num).filter(n=>!isNaN(n));if(!ns.length)return null;const s=ns.reduce((a,b)=>a+b,0);return sp.agg==='avg'?s/ns.length:s};
+ if(sp.cat==='__cols__'){if(sp.agg==='none')return {msg:'To compare columns, rows have to be combined. Pick Add up, Average, or Count rows.'};
+  return {colsMode:true,labels:sp.vals.map(j=>S.ds.cols[j]),series:[{name:{sum:'Total',avg:'Average',count:'Count'}[sp.agg],values:sp.vals.map(j=>red(rows.map(r=>r[j]??'')))}],groups:sp.vals.map(()=>rows),rows}}
+ const cj=+sp.cat;const catC=A[cj];
+ if(sp.agg==='none')return {labels:rows.map(r=>r[cj]),series:sp.vals.map(j=>({name:S.ds.cols[j],values:rows.map(r=>{const n=num(r[j]);return isNaN(n)?null:n})})),groups:rows.map(r=>[r]),rows};
+ const g=new Map();rows.forEach(r=>{const k=r[cj];if(!g.has(k))g.set(k,[]);g.get(k).push(r)});
+ let keys=[...g.keys()];if(catC.kind==='year'||/date|year|month/i.test(catC.name))keys.sort();
+ return {labels:keys,series:sp.vals.map(j=>({name:S.ds.cols[j],values:keys.map(k=>red(g.get(k).map(r=>r[j]??'')))})),groups:keys.map(k=>g.get(k)),rows}}
+
+/* ---------- chart drawing ---------- */
+const PAL=['#0a5cff','#e6261f','#ffb400','#00a05a','#00a3c4','#ff7a59','#7a7f87','#8bc34a','#c2185b','#3d8bff'];
+function draw(svg,res,mark){const W=svg.clientWidth||600,H=svg.clientHeight||320;
+ if(res.msg){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="mut">${esc(res.msg)}</text>`;return}
+ let L=res.labels,SE=res.series;if(L.length>60){L=L.slice(0,60);SE=SE.map(s=>({...s,values:s.values.slice(0,60)}))}
+ const small=W<520;
+ if(mark==='pie'){const v=SE[0].values.map(x=>x>0?x:0),tot=v.reduce((a,b)=>a+b,0);
+  if(!tot){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="mut">Nothing above 0 to put in a pie.</text>`;return}
+  const r=Math.min(W/2-20,H/2-16),cx=W/2,cy=H/2;let a=-Math.PI/2,g='';
+  v.forEach((x,i)=>{if(!x)return;const b=a+x/tot*Math.PI*2,lg=b-a>Math.PI?1:0;
+   g+= v.filter(Boolean).length===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${PAL[i%10]}"/>`:`<path d="M${cx},${cy}L${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}A${r},${r} 0 ${lg} 1 ${cx+r*Math.cos(b)},${cy+r*Math.sin(b)}Z" fill="${PAL[i%10]}" stroke="var(--card)" stroke-width="2"><title>${esc(L[i])}: ${fmt(x)}</title></path>`;
+   if(x/tot>.06){const m=(a+b)/2;g+=`<text x="${cx+r*.66*Math.cos(m)}" y="${cy+r*.66*Math.sin(m)+4}" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:13px">${Math.round(x/tot*100)}%</text>`}a=b});
+  svg.innerHTML=g;return}
+ const rot=L.length>6||L.some(l=>String(l).length>9);const m={l:small?38:56,r:12,t:18,b:rot?(small?64:96):34};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const all=SE.flatMap(s=>s.values).filter(v=>v!=null);const max=Math.max(0,...all)||1,min=Math.min(0,...all);
+ const raw=(max-min)/4,p=10**Math.floor(Math.log10(raw)),f=raw/p,st=(f<1.5?1:f<3?2:f<7?5:10)*p;
+ const y=v=>m.t+ih-(v-min)/(max-min)*ih;let g='';
+ for(let t=Math.ceil(min/st)*st;t<=max+1e-9;t+=st)g+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`;
+ const bw=iw/L.length,n=SE.length;
+ if(mark==='bar'){const inner=bw*.8/n;SE.forEach((s,si)=>s.values.forEach((v,i)=>{if(v==null)return;const x=m.l+i*bw+bw*.1+si*inner;
+  g+=`<rect x="${x}" y="${Math.min(y(v),y(0))}" width="${Math.max(1,inner-1)}" height="${Math.max(0,Math.abs(y(v)-y(0)))}" fill="${PAL[si%10]}" rx="2"><title>${esc(L[i])} · ${esc(s.name)}: ${fmt(v)}</title></rect>`;
+  if(L.length*n<=16)g+=`<text x="${x+inner/2}" y="${y(v)-5}" text-anchor="middle">${fmt(v)}</text>`}))}
+ else SE.forEach((s,si)=>{const pts=s.values.map((v,i)=>v==null?null:[m.l+i*bw+bw/2,y(v)]);
+  g+=`<polyline fill="none" stroke="${PAL[si%10]}" stroke-width="3" points="${pts.filter(Boolean).map(q=>q.join(',')).join(' ')}"/>`+pts.map((q,i)=>q?`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${PAL[si%10]}"><title>${esc(L[i])}: ${fmt(s.values[i])}</title></circle>`:'').join('')});
+ g+=`<line class="axis" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+ const every=Math.ceil(L.length/Math.max(1,iw/16));
+ L.forEach((l,i)=>{if(i%every)return;const x=m.l+i*bw+bw/2,t=String(l).length>14?String(l).slice(0,13)+'…':String(l);
+  g+=rot?`<text transform="translate(${x+4},${H-m.b+12}) rotate(-40)" text-anchor="end"><title>${esc(l)}</title>${esc(t)}</text>`:`<text x="${x}" y="${H-m.b+18}" text-anchor="middle">${esc(t)}</text>`});
+ svg.innerHTML=g}
+function legend(res,mark){if(res.msg)return'';if(mark==='pie')return res.labels.map((l,i)=>`<span><i style="background:${PAL[i%10]}"></i>${esc(l)}: <b>${fmt(res.series[0].values[i])}</b></span>`).join('');
+ return res.series.length>1?res.series.map((s,i)=>`<span><i style="background:${PAL[i%10]}"></i>${esc(s.name)}</span>`).join(''):''}
+
+/* ---------- consequence questions (never fixes) ---------- */
+function checks(sp,res){const C=[];if(res.msg)return C;const A=S.A,ds=S.ds;const word=S.step===4?mw():{pie:'slice',line:'point',bar:'bar'}[sp.mark];const pct=sp.vals.some(j=>A[j].kind==='percent');
+ const yn=['Yes','No','Not sure'];
+ if(sp.agg==='sum'){const i=res.groups.findIndex(g=>g.length>1);if(i>=0){const gr=res.groups[i],lab=res.labels[i],v=res.series[0].values[i];let body;
+  if(res.colsMode)body=`<b>${esc(lab)}</b> = <b>${fmt(v)}</b>. That number adds ${esc(lab)} from all <b>${gr.length} rows</b>, which have ${diffs(gr)||'the same labels'}.`;
+  else{const parts=gr.map(r=>r[sp.vals[0]]).filter(x=>String(x).trim()!=='');body=`The <b>${esc(lab)}</b> ${word} adds <b>${gr.length} rows</b>: ${esc(parts.slice(0,5).join(' + '))}${parts.length>5?` + … (${parts.length} numbers)`:''} = <b>${fmt(v)}</b>. Those rows have ${diffs(gr)||'the same labels'}.`}
+  if(pct)body+=` You're adding percents. 30% of one group plus 20% of another isn't 50% of anything. What would the total be a percent of?`;
+  C.push({id:'sum',c:'var(--blue)',title:`What does ${fmt(v)} mean in real life?`,body,ask:'Say it as a sentence: “This number means…”'})}}
+ if(sp.agg==='avg'){const i=res.groups.findIndex(g=>g.length>1);if(i>=0)C.push({id:'avg',c:'var(--blue)',title:'An average of what?',body:`Each ${word} averages <b>${res.groups[i].length} rows</b> (for <b>${esc(res.labels[i])}</b>: ${fmt(res.series[0].values[i])}). Those rows have ${diffs(res.groups[i])||'the same labels'}.`,ask:'In real life, this average means…'})}
+ sp.vals.forEach(j=>{const c=A[j];if((c.kind==='label'||c.kind==='year')&&sp.agg!=='count')C.push({id:'lab'+j,c:'var(--amber)',title:`${c.name} is a ${c.kind==='label'?'label number':'year'}`,
+  body:c.kind==='label'?`${esc(c.name)} names each row, like a jersey number. You can add or average these, but would the result mean anything?`:`Years mark time. 2024 + 2025 = 4049. What would that mean?`,opts:['It means something here','It doesn’t mean anything','Not sure'],ask:'Why?'})});
+ if(sp.mark==='pie'){const v=res.series[0].values.filter(x=>x>0),tot=v.reduce((a,b)=>a+b,0);const off=pct&&Math.abs(tot-100)>.5;
+  let body=`A pie tells your audience: these slices are parts of <b>one whole</b>. Your slices add up to <b>${fmt(tot)}${pct?'%':''}</b>.`;
+  if(off){const f0=res.series[0].values[0];body+=` Percents that make one whole add up to 100%. Yours ${tot>100?'go over':'stay under'}. A pie always fills the circle, so ${esc(res.labels[0])} (${fmt(f0)}%) would show as a ${Math.round(f0/tot*100)}% slice.`}
+  C.push({id:'pie',c:'var(--red)',title:'Do these slices make one whole?',body,opts:['Yes, one whole','No, some things are counted more than once','No, some parts are missing','Not sure'],ask:'How do you know?',
+   ask2:off?'If you removed rows until it reached 100%, what would your audience no longer know?':''});
+  if(res.series.length>1&&!res.colsMode)C.push({id:'pie2',c:'var(--red)',title:'A pie shows one number column',body:`You picked ${res.series.length} number columns, but a pie can only show the first one (<b>${esc(res.series[0].name)}</b>).`,opts:['That’s okay','I’ll change it'],ask:''})}
+ if(sp.agg==='none'){const cnt={};res.labels.forEach(l=>cnt[l]=(cnt[l]||0)+1);const d=Object.entries(cnt).find(([,n])=>n>1);
+  if(d){const gr=res.rows.filter(r=>r[+sp.cat]===d[0]);C.push({id:'dup',c:'var(--blue)',title:`“${d[0]}” shows up ${d[1]} times`,body:`Each row becomes its own ${word}, so you'll see ${d[1]} ${word}s named ${esc(d[0])}. Those rows have ${diffs(gr)||'nothing different that I can see'}.`,ask:'What makes those rows different? Is that what you want to show?'})}}
+ if(sp.mark==='line'&&!res.colsMode){const c=A[+sp.cat];if(c.kind!=='year'&&!/date|year|month|time/i.test(c.name))C.push({id:'line',c:'var(--red)',title:'A line connects points in order',body:`A line says “${esc(res.labels[0])} leads to ${esc(res.labels[1]??'…')}”, like time going by. Does ${esc(c.name)} have an order?`,opts:['Yes, it has an order','No, but I still want a line','No, I’ll try another mark'],ask:'Why?'})}
+ const rows=res.rows;sp.vals.forEach(j=>{const c=A[j];const b=rows.filter(r=>String(r[j]??'').trim()==='').length;if(b&&sp.agg!=='count')C.push({id:'blank'+j,c:'var(--amber)',title:`${b} blank${b>1?'s':''} in ${c.name}`,body:'Blank cells are left out of this chart.',opts:['That’s fine for my question','I need to look into it','Not sure'],ask:'What could the blanks mean?'});
+  const z=rows.filter(r=>num(r[j])===0).length;if(z&&(sp.agg==='avg'||sp.agg==='sum'))C.push({id:'zero'+j,c:'var(--amber)',title:`${z} zero${z>1?'s':''} in ${c.name}`,body:`Zeros count in your ${sp.agg==='avg'?'averages':'totals'}. Does 0 mean “none happened” or “no data”?`,opts:['None happened','No data','Not sure'],ask:'How do you know?'})});
+ return C}
+const sig=()=>JSON.stringify(S.chart);
+function ckHTML(k){const key=k.id+'|'+sig(),a=S.ck[key]||{};
+ return `<div class="ck" style="--c:${k.c}"><h3>${esc(k.title)}</h3><p>${k.body}</p>
+ ${k.opts?`<div class="opts">${k.opts.map(o=>`<label><input type="radio" name="ck-${k.id}" data-k="ck" data-key="${esc(key)}" data-t="${esc(k.title)}" value="${esc(o)}" ${a.a===o?'checked':''}>${esc(o)}</label>`).join('')}</div>`:''}
+ ${k.ask?`<label>${esc(k.ask)}<input data-k="ckw" data-key="${esc(key)}" data-t="${esc(k.title)}" value="${esc(a.w||'')}"></label>`:''}
+ ${k.ask2?`<label>${esc(k.ask2)}<input data-k="ckw2" data-key="${esc(key)}" data-t="${esc(k.title)}" value="${esc(a.w2||'')}"></label>`:''}</div>`}
+
+/* ---------- steps ---------- */
+/* ---------- CSV grid with notes anchored to rows and cells ---------- */
+const MAXR=400;
+const nRows=()=>Math.min(S.ds.rows.length,MAXR);
+const said=()=>(S.rowOwn||(S.rowIs==='Not sure yet'?'':S.rowIs)||'').trim();
+function rowNotes(){const ds=S.ds,A=S.A,F=S.F,N=[],n=nRows(),p=S.rowPick,sd=said();
+ N.push({id:'read-'+p,row:p,rows:[p],tone:'blue',title:`Read row ${p+1} out loud`,area:true,ph:'In …, … had …',
+  q:`Turn row ${p+1} into a real-world sentence, like you’d say it to a friend. Tap any cell in row ${p+1} to drop its value in.`,
+  hint:'Start with the values that name things (a place, a year), then add one number and say what it counts.',
+  next:(v,i,th)=>{if(i===0){S.rowSent=v;th.P=sentPrompts(v)}return th.P[i]||null},extra:'<button data-newrow>Use another row</button>'});
+ let bl=null;for(let r=0;r<n&&!bl;r++)for(let j=0;j<A.length;j++)if(String(ds.rows[r][j]??'').trim()===''){bl=[r,j];break}
+ if(bl)N.push({id:'blank',row:bl[0],cells:[bl],tone:'amber',title:`Blank cell in row ${bl[0]+1}`,q:`Row ${bl[0]+1} has no value for <b>${esc(ds.cols[bl[1]])}</b>. What could a blank mean here?`,hint:'Was it not measured, not reported, or zero?'});
+ const zc=numCols().filter(c=>c.zeros>0).sort((a,b)=>a.zeros-b.zeros)[0];
+ if(zc){const r=ds.rows.slice(0,n).findIndex(x=>num(x[zc.j])===0);if(r>=0)N.push({id:'zero',row:r,cells:[[r,zc.j]],tone:'amber',title:`A zero in row ${r+1}`,q:`Row ${r+1} has <b>0</b> for ${esc(zc.name)}. Does 0 mean “none happened” or “no data”?`,hint:`Look at the other numbers in row ${r+1}.`})}
+ return N.sort((a,b)=>a.row-b.row)}
+function colNotes(){const j=S.selCol,c=S.A[j],ds=S.ds,F=S.F,N=[],n=nRows(),mean=(S.cn[j]||{}).mean||'',col=[...Array(n).keys()];
+ if(!mean)N.push({id:'mean'+j,row:-1,tone:'green',title:`What does “${esc(c.name)}” mean?`,q:'Look down the highlighted column, then write it in plain words in the <b>means</b> row under the name.',noIn:true});
+ else if(c.kind==='number'||c.kind==='percent'){const r=Math.min(2,n-1),mx=col.reduce((a,i)=>num(ds.rows[i][j])>num(ds.rows[a][j])?i:a,0);
+  N.push({id:`test${j}|${mean}`,row:r,cells:[[r,j]],tone:'green',title:`Test your meaning on row ${r+1}`,area:true,
+   q:`You wrote: “${esc(mean)}”. Row ${r+1} says <b>${esc(ds.rows[r][j]||'(blank)')}</b>. Say row ${r+1} as a sentence using your meaning. Does it make sense?`,hint:'Use the names in that row too (place, year…).',
+   next:(v,i)=>[{html:`Now try the biggest value in this column, row ${mx+1}: <b>${esc(ds.rows[mx][j])}</b>. Does your meaning still work?`,hint:`Find row ${mx+1}.`}][i]||null})}
+ if(c.confusing)N.push({id:'name'+j,row:-1,tone:'amber',title:'The column name',q:`“${esc(c.name)}” ${c.abbr?`has a short form (${esc(c.abbr.join(', '))})`:'is long and may get cut off on a chart'}. What does it stand for, in full? What would you call it on a chart?`,hint:'Check where the data came from, or ask a teammate.'});
+ if(c.kind==='label'&&n>1)N.push({id:'lab'+j,row:1,cells:[[0,j],[1,j]],tone:'amber',title:'A label, or an amount?',q:`Row 1 is ${esc(ds.rows[0][j])}, row 2 is ${esc(ds.rows[1][j])}. Would adding these up tell you anything?`,hint:'Labels name things; amounts measure things.'});
+ if(c.kind==='year'){const r=col.find(i=>ds.rows[i][j]!==ds.rows[0][j]);if(r!=null)N.push({id:'yr'+j,row:r,cells:[[0,j],[r,j]],tone:'amber',title:`The year changes at row ${r+1}`,q:`Rows 1–${r} are ${esc(ds.rows[0][j])}; row ${r+1} starts ${esc(ds.rows[r][j])}. If you added up rows from both years, what stretch of time would your total cover?`,hint:'Count how many different years there are.'})}
+ if(c.kind==='percent')N.push({id:'pc'+j,row:0,cells:[[0,j]],tone:'red',title:'Percent of what?',q:`Row 1 says <b>${esc(ds.rows[0][j])}</b>%. ${esc(ds.rows[0][j])}% of what group?`,hint:'Look for who was counted, in the column name or where the data came from.'});
+ if(c.zeros){const r=col.find(i=>num(ds.rows[i][j])===0);if(r!=null)N.push({id:'z'+j,row:r,cells:col.filter(i=>num(ds.rows[i][j])===0).map(i=>[i,j]),tone:'amber',title:`${c.zeros} zero${c.zeros>1?'s':''} in this column`,q:`Row ${r+1}${c.zeros>1?' and the other highlighted cells':''} say <b>0</b>. Does 0 mean “none happened” or “no data”?`,hint:`Look at the rest of row ${r+1}.`})}
+ if(c.missing){const r=col.find(i=>String(ds.rows[i][j]??'').trim()==='');if(r!=null)N.push({id:'b'+j,row:r,cells:[[r,j]],tone:'amber',title:`Blank in row ${r+1}`,q:'This cell is empty. What could a blank mean here?',hint:'Not measured? Not reported? Zero?'})}
+ return N.sort((a,b)=>a.row-b.row)}
+function noteHTML(no,inl){const th=S.th[no.id]||{msgs:[]};
+ return `<div class="note t-${no.tone||'blue'}" data-note="${esc(no.id)}" data-row="${no.row}"><div class="nh"><span class="nbad">${no.num}</span><b>${no.title}</b>${no.row>=0?`<span class="nrow">row ${no.row+1}</span>`:'<span class="nrow">column</span>'}</div>
+ <p>${no.q}</p>${th.msgs.map(m=>`<div class="bub ${m.cls||''}">${m.html}</div>`).join('')}
+ ${no.noIn?'':th.done?`<button class="link" data-nopen="${esc(no.id)}">Add another thought</button>`:`<div class="nin">${no.area?`<textarea data-nin rows="2" placeholder="${esc(no.ph||'Your answer…')}" aria-label="Answer to note ${no.num}"></textarea>`:`<input data-nin placeholder="${esc(no.ph||'Your answer…')}" aria-label="Answer to note ${no.num}">`}<div class="row"><button class="pri" data-nsend="${esc(no.id)}">Reply</button><button data-nhint="${esc(no.id)}">Not sure</button>${no.extra||''}</div></div>`}</div>`}
+function gridHTML(N,mode){const ds=S.ds,A=S.A,n=nRows(),sel=mode==='cols'?S.selCol:-1;S.notes={};const keyJ=mode==='rel'&&S.F.mk?S.F.mk.map(c=>c.j):[];
+ const cn={},rn={},inl={};N.forEach((no,i)=>{no.num=i+1;S.notes[no.id]=no;(no.cells||[]).forEach(([r,j])=>{const k=r+','+j;(cn[k]=cn[k]||[]).push(no.num)});(no.rows||(no.row>=0?[no.row]:[])).forEach(r=>rn[r]=1);(inl[no.row]=inl[no.row]||[]).push(no)});
+ const grp=j=>{const t=S.F.rels.find(r=>r.total.j===j);if(t)return`<span class="grp tot">total of ${t.parts.length} →</span>`;const p=S.F.rels.find(r=>r.parts.some(x=>x.j===j));return p?`<span class="grp">part of ${esc(p.total.name)}</span>`:''};
+ let h=`<table class="grid"><thead><tr><th class="rn">#</th>${A.map(c=>`<th class="${c.j===sel?'sel':''}">${mode==='cols'?`<button class="colbtn" data-col="${c.j}" aria-pressed="${c.j===sel}">${esc(c.name)}</button>`:`<span class="cname">${esc(c.name)}</span>`}<span class="tag k-${c.kind}">${KL[c.kind]}</span>${mode==='rel'?grp(c.j):''}${keyJ.includes(c.j)?'<span class="grp key">tells rows apart</span>':''}</th>`).join('')}</tr>`;
+ if(mode==='cols')['mean','unit'].forEach(k=>{h+=`<tr class="dict"><th class="rn">${k==='mean'?'means':'unit'}</th>${A.map(c=>`<th class="${c.j===sel?'sel':''}"><input data-k="${k}" data-j="${c.j}" value="${esc((S.cn[c.j]||{})[k]||'')}" placeholder="${k==='mean'?'in plain words…':'days, %…'}" aria-label="${k==='mean'?'What':'Unit of'} ${esc(c.name)}${k==='mean'?' means':''}"></th>`).join('')}</tr>`});
+ h+='</thead><tbody>';
+ for(let i=0;i<n;i++){h+=`<tr data-r="${i}" class="${rn[i]?'nr':''} ${mode==='rows'&&i===S.rowPick?'pick':''}"><td class="rn">${i+1}</td>${ds.rows[i].map((v,j)=>{const ns=cn[i+','+j];return`<td data-c="${j}" class="${A[j].numeric?'n':''}${ns?' hc':''}${j===sel?' sel':''}">${ns?`<sup class="nbad">${ns.join(',')}</sup>`:''}${String(v).trim()===''?'<span class="blank">blank</span>':esc(v)}</td>`}).join('')}</tr>`;
+  (inl[i]||[]).forEach(no=>h+=`<tr class="inl"><td colspan="${A.length+1}"><div class="stick">${noteHTML(no,true)}</div></td></tr>`)}
+ h+='</tbody></table>';
+ return `<p class="glegend"><span class="nbad">1</span> on a cell means: see note 1 ${'beside'} the table. Hover a note to light up its cells.</p><div class="gwrap"><div class="gmain">${(inl[-1]||[]).map(no=>`<div class="inl-top">${noteHTML(no,true)}</div>`).join('')}<div class="gscroll">${h}</div>${ds.rows.length>MAXR?`<p class="empty">Showing the first ${MAXR} of ${ds.rows.length} rows.</p>`:''}</div><div class="margin" id="margin" aria-label="Notes">${N.map(no=>noteHTML(no,false)).join('')}</div></div>`}
+function placeNotes(){const m=$('#margin');if(!m||getComputedStyle(m).display==='none')return;const mt=m.getBoundingClientRect().top;let y=0;
+ m.querySelectorAll('.note').forEach(el=>{const r=+el.dataset.row;let t=0;const anc=r>=0?document.querySelector(`.grid tr[data-r="${r}"]`):document.querySelector('.grid thead');if(anc)t=anc.getBoundingClientRect().top-mt;t=Math.max(t,y);el.style.top=t+'px';y=t+el.offsetHeight+10});m.style.height=y+'px'}
+function rerenderNote(id){const no=S.notes[id];if(!no)return;document.querySelectorAll(`.note[data-note="${CSS.escape(id)}"]`).forEach(el=>{el.outerHTML=noteHTML(no,!!el.closest('.inl,.inl-top'))});placeNotes()}
+function noteAct(kind,id,btn){const no=S.notes[id];if(!no)return;const th=S.th[id]||(S.th[id]={msgs:[],i:0});
+ if(kind==='send'){const el=btn.closest('.note').querySelector('[data-nin]'),v=el.value.trim();if(!v)return;th.msgs.push({cls:'me',html:esc(v)});log(S.step,`Note ${no.num} (${no.row>=0?'row '+(no.row+1):'column'})`,v,strip(th.lastQ||no.q));
+  const nx=no.next?no.next(v,th.i++,th):null;if(nx){th.msgs.push({html:nx.html});th.lastQ=nx.html;th.hint=nx.hint;log(S.step,'Partner asked',strip(nx.html),'',true)}else{th.msgs.push({html:'Thanks. That’s your call.'});th.done=true}
+  if(S.step===0&&id.startsWith('read-')){draw0();return}}
+ if(kind==='hint'){th.msgs.push({cls:'me',html:'Not sure.'});th.msgs.push({cls:'hint',html:`Here’s where to look: ${th.hint||no.hint||'look at the highlighted cells.'}`});log(S.step,'Asked for a hint',strip(th.lastQ||no.q),'',true)}
+ if(kind==='open')th.done=false;
+ rerenderNote(id)}
+function litRows(no,on){if(!no)return;(no.rows||(no.row>=0?[no.row]:[])).forEach(r=>{const tr=document.querySelector(`.grid tr[data-r="${r}"]`);if(tr)tr.classList.toggle('lit',on)});(no.cells||[]).forEach(([r,j])=>{const td=document.querySelector(`.grid tr[data-r="${r}"] td[data-c="${j}"]`);if(td)td.classList.toggle('lit',on)})}
+/* ---------- step 3: how rows and columns relate ---------- */
+function catMaps(){const rows=S.ds.rows,out=[];S.A.filter(c=>c.kind==='words'&&c.uniq>1&&c.uniq<=8).forEach(w=>S.A.filter(c=>c.kind==='number').forEach(nc=>{const rg={};
+ rows.forEach(r=>{const v=num(r[nc.j]);if(isNaN(v)||String(r[w.j]).trim()==='')return;const k=r[w.j];rg[k]=rg[k]?[Math.min(rg[k][0],v),Math.max(rg[k][1],v)]:[v,v]});
+ const ks=Object.keys(rg).sort((a,b)=>rg[a][0]-rg[b][0]);let ok=ks.length>1;for(let i=1;i<ks.length;i++)if(rg[ks[i]][0]<=rg[ks[i-1]][1])ok=false;if(ok)out.push({w,nc,rg,ks})}));return out}
+function relNotes(){const ds=S.ds,A=S.A,F=S.F,N=[],n=nRows(),sd=said();
+ if(F.mk){const cs=F.mk;N.push({id:'key',row:0,cells:[0,1,2].filter(r=>r<n).flatMap(r=>cs.map(c=>[r,c.j])),tone:'blue',title:'What tells the rows apart?',
+  q:`No two rows have the same ${cs.map(c=>`<b>${esc(c.name)}</b>`).join(' + ')}.${cs.length>1?` Neither one alone is enough: each repeats.`:''} So what is one row about?`,hint:`Read the ${cs.map(c=>esc(c.name)).join(' and ')} cells down the first few rows.`,
+  next:(v,i)=>[{html:`${sd?`In Rows you said one row is “${esc(sd)}”. `:''}Does that still fit, or would you change it?`,hint:'Compare your Rows answer with what you just said.'}][i]||null})}
+ if(F.mk&&F.mk.length>1){const sh=[...F.mk].sort((a,b)=>b.uniq-a.uniq)[0],df=F.mk.filter(c=>c!==sh),pr=findPair([sh],df);
+  if(pr)N.push({id:'pair',row:pr[1],rows:pr,cells:pr.flatMap(r=>A.map(c=>[r,c.j])),tone:'amber',title:`Rows ${pr[0]+1} and ${pr[1]+1}`,
+   q:`Both rows are ${esc(sh.name)} <b>${esc(ds.rows[pr[0]][sh.j])}</b>. Which columns are different between them, and why?`,hint:`Compare the two highlighted rows cell by cell.`,
+   next:(v,i)=>[{html:`If you added up a number column for every row with ${esc(sh.name)} = ${esc(ds.rows[pr[0]][sh.j])}, what would the total cover?`,hint:`Count the rows that share this ${esc(sh.name)}.`}][i]||null})}
+ if(F.id&&n>1){const oth=A.filter(c=>c.j!==F.id.j&&(c.kind==='words'||c.kind==='year'));N.push({id:'id',row:Math.min(2,n-1),cells:[0,1,2].filter(r=>r<n).map(r=>[r,F.id.j]),tone:'amber',title:`${esc(F.id.name)} and the other columns`,
+  q:`${esc(F.id.name)} is different in every row. Does it tell you anything that ${oth.slice(0,2).map(c=>esc(c.name)).join(' and ')||'the other columns'} don’t already tell you?`,hint:'Is it information about the world, or a name tag someone gave each row?'})}
+ F.rels.slice(0,2).forEach((rl,k)=>{const r=Math.min(1+k,n-1);N.push({id:'rel'+k,row:r,cells:[...rl.parts,rl.total].map(c=>[r,c.j]),tone:'green',title:`Columns that add up (row ${r+1})`,
+  q:`In row ${r+1}: ${rl.parts.map(c=>esc(ds.rows[r][c.j])).join(' + ')} = <b>${esc(ds.rows[r][rl.total.j])}</b>, the same as <b>${esc(rl.total.name)}</b>. Pick another row and check. Does it work there too?`,
+  hint:`Add up ${rl.parts.map(c=>esc(c.name)).join(', ')} in any row.`,next:(v,i)=>[{html:`How are these columns related? And ${esc(rl.total.name)} isn’t the same in every row. Why might that matter?`,hint:`Find the smallest ${esc(rl.total.name)} in the table.`}][i]||null})});
+ catMaps().slice(0,2).forEach((m,k)=>{const ex=m.ks.map(c=>ds.rows.findIndex(r=>r[m.w.j]===c)).filter(r=>r>=0&&r<n);const r=Math.max(...ex);
+  N.push({id:'map'+k,row:r,rows:ex,cells:ex.flatMap(x=>[[x,m.w.j],[x,m.nc.j]]),tone:'green',title:`${esc(m.w.name)} and ${esc(m.nc.name)}`,
+  q:`${m.ks.map(c=>`Every “${esc(c)}” row has ${esc(m.nc.name)} ${m.rg[c][0]===m.rg[c][1]?fmt(m.rg[c][0]):fmt(m.rg[c][0])+'–'+fmt(m.rg[c][1])}`).join('; ')}. What’s the connection between these two columns?`,
+  hint:'Is one column made from the other?',next:(v,i)=>[{html:`If you put both in one chart, would they say the same thing twice?`,hint:''}][i]||null})});
+ A.filter(c=>c.kind==='percent').forEach(c=>{const tot=ds.rows.reduce((a,r)=>a+(num(r[c.j])||0),0);if(Math.abs(tot-100)<=.5)return;const person=/person|kid|student|youth|people|child|someone/i.test(sd);
+  N.push({id:'pct'+c.j,row:n-1,cells:[...Array(n).keys()].map(r=>[r,c.j]),tone:'red',title:`How the rows of ${esc(c.name)} relate`,
+  q:`${person?`You said one row is “${esc(sd)}”. `:''}Rows 1–${n} of <b>${esc(c.name)}</b> add up to <b>${fmt(tot)}%</b>, not 100%. What does that tell you about how these rows relate to each other?`,
+  hint:'Could one person be counted in more than one row?',next:(v,i)=>[{html:'If you made a pie of these rows, what would the whole circle stand for?',hint:'A pie needs parts that don’t overlap.'}][i]||null})});
+ return N.sort((a,b)=>a.row-b.row)}
+function vRel(){const sd=said();
+ return `<section class="step"><div><h2>How do rows and columns relate?</h2><p class="lead">You looked at one row, then each column. Now put them together: which columns tell rows apart, which columns depend on each other, and how rows relate inside a column.</p></div>
+ ${gridHTML(relNotes(),'rel')}
+ <div class="q"><h3>Putting it together</h3>${sd?`<p>In Rows you said one row is “<b>${esc(sd)}</b>”.</p>`:''}<label>Now I’d say one row is…<input data-k="relFinal" value="${esc(S.relFinal)}" placeholder="one ___ in one ___"></label></div>
+ ${nav()}</section>`}
+
+function vRows(){const ds=S.ds,A=S.A,n=ds.rows.length;
+ const facts=A.filter(c=>c.kind!=='number'&&c.kind!=='percent').map(c=>`<span class="fact"><b>${esc(c.name)}</b>: ${c.uniq} different value${c.uniq>1?'s':''} in ${n} rows${c.uniq===n?' (every row has its own)':' (some repeat)'}</span>`).join('');
+ const R=['One place','One place in one year (or one time)','One event or measurement','One group or category','Not sure yet'];
+ return `<section class="step"><div><h2>What does one row stand for?</h2><p class="lead">Here is your whole table. Numbered notes point at specific rows and cells. Answer each one right next to the row it’s about.</p></div>
+ <div class="q"><h3>One row stands for…</h3><div class="opts">${R.map(o=>`<label><input type="radio" name="rowIs" data-k="rowIs" value="${esc(o)}" ${S.rowIs===o?'checked':''}>${esc(o)}</label>`).join('')}</div>
+ <label>In my own words, one row is…<input data-k="rowOwn" value="${esc(S.rowOwn)}" placeholder="e.g. one park and how many of each thing it has"></label></div>
+ <div class="facts"><span class="fact"><b>${n}</b> rows</span><span class="fact"><b>${ds.cols.length}</b> columns</span>${facts}</div>
+ ${gridHTML(rowNotes(),'rows')}${nav()}</section>`}
+function vCols(){const done=Object.values(S.cn).filter(o=>o.mean).length;
+ return `<section class="step"><div><h2>What does each column mean?</h2><p class="lead">Click a column name to look at it closely. Write what it means in the <b>means</b> row, right under the name. Notes beside the table point at the cells worth a second look.</p></div>
+ <p class="fact" style="justify-self:start">You’ve described <b>${done}</b> of <b>${S.A.length}</b> columns · looking at <b>${esc(S.A[S.selCol].name)}</b></p>
+ ${gridHTML(colNotes(),'cols')}${nav()}</section>`}
+
+function vQ(){return `<section class="step"><div><h2>What do you want your chart to say?</h2><p class="lead">Your Domain and Purpose decide what a good Visual is. A good chart truthfully answers your question for your audience.</p></div>
+ ${S.rowIs||S.rowOwn?`<p class="fact" style="justify-self:start">You said one row is: <b>${esc(S.rowOwn||S.rowIs)}</b></p>`:''}
+ <div class="q"><label><b>Domain</b> What topic and community is this data about?<textarea data-k="dom">${esc(S.dom)}</textarea></label>
+ <label><b>Purpose</b> What question do you want to answer?<textarea data-k="pur">${esc(S.pur)}</textarea></label>
+ <label><b>Audience</b> Who will see your chart?<input data-k="aud" value="${esc(S.aud)}"></label>
+ <label><b>Takeaway</b> Finish the sentence: “I want my audience to see that…”<textarea data-k="take">${esc(S.take)}</textarea></label></div>
+ ${fitCard()}${ptHTML(3)}${nav()}</section>`}
+const SL={found:'Found in table',look:'Worth a closer look',unk:'Can’t tell from the table'};
+function fitCard(){if(!S.pur)return'';const it=fit(S.pur);
+ return `<div class="q"><h3>Can this table answer my question?</h3><p>Checks, not grades. They show what the table has, so you can decide.</p><div class="fit">${it.map(x=>`<div class="fitrow s-${x.s}"><span class="s">${SL[x.s]}</span><span><b>${x.l}</b><br>${x.d}</span></div>`).join('')}</div></div>`}
+
+/* ---------- visual plan: analyze variables against DPV, student decides ---------- */
+function dpvHits(c){const out=[];[['dom','Domain'],['pur','Purpose'],['take','Takeaway']].forEach(([k,l])=>{const t=(S[k]||'').toLowerCase();if(!t)return;
+ const w=SYN(c).filter(x=>x.length>2&&!STOP.has(x)&&new RegExp('\\b'+x).test(t));
+ const vals=(c.kind==='words'||c.kind==='year')?[...new Set(S.ds.rows.map(r=>r[c.j]))].filter(v=>String(v).length>=3&&hasVal(t,v)).slice(0,3):[];
+ let all=[...new Set([...w,...vals])];all=all.filter(x=>!all.some(y=>y!==x&&y.toLowerCase().startsWith(x.toLowerCase())));if(all.length)out.push({l,words:all})});return out}
+function dpvMissing(){const txt=[S.dom,S.pur,S.take].join(' ');const caps=[...new Set(txt.match(/\b[A-Z][a-z]{2,}\b/g)||[])].filter(w=>!known(w)&&!STOP.has(w.toLowerCase()));
+ const ws=[...new Set(txt.toLowerCase().match(/[a-z]{4,}/g)||[])].filter(w=>!STOP.has(w)&&!known(w)&&!caps.some(c=>c.toLowerCase()===w));
+ return [...caps.filter(c=>!/^(Which|What|When|Where|Does|Did|How|Who|Why|The|This|That|Are|Is|In|I)$/.test(c)),...ws].slice(0,6)}
+function applyRoles(){const R=S.roles,sp=S.chart,js=Object.keys(R).map(Number).sort((a,b)=>a-b);const cat=js.find(j=>R[j]==='bars');sp.cat=cat==null?'':String(cat);
+ sp.vals=js.filter(j=>R[j]==='height');const f=js.find(j=>R[j]==='filter');if(f==null){sp.fCol='';sp.fVal=''}else{if(sp.fCol!==String(f))sp.fVal='';sp.fCol=String(f)}}
+function varCard(c,h){const ds=S.ds,F=S.F,r=S.roles[c.j]||'',n=ds.rows.length,vals=[...new Set(ds.rows.map(x=>x[c.j]))],pos=[],warn=[];
+ if(c.kind==='words'){pos.push(`the ${S.sk.kind==='pie'?'slices':'bars or dots'}, one for each of its <b>${c.uniq}</b> values`,'colors','only some rows (a filter)');
+  if(c.uniq>10)warn.push(`${c.uniq} bars is a lot. Will your audience find the one they care about?`);
+  const nm=vals.filter(v=>String(v).length>=3&&hasVal((S.take||'').toLowerCase(),v));if(nm.length)warn.push(`Your takeaway names <b>${esc(nm[0])}</b>. How will your audience spot it?`)}
+ if(c.kind==='year'){pos.push(`along the bottom, to show change over <b>${c.uniq}</b> year${c.uniq>1?'s':''}`,'only one year (a filter)');
+  const yrs=((S.pur+' '+S.take).match(/\b(19|20)\d{2}\b/g)||[]),inT=yrs.filter(y=>vals.includes(y)),out=yrs.filter(y=>!vals.includes(y));
+  if(inT.length&&c.uniq>1)warn.push(`Your DPV mentions <b>${esc(inT[0])}</b>, but the table also has ${esc(vals.filter(v=>v!==inT[0]).join(', '))}. All years, or only ${esc(inT[0])}?`);
+  if(out.length)warn.push(`Your DPV mentions ${esc(out[0])}, which isn’t in this column.`)}
+ if(c.kind==='label'){pos.push('a name tag for each row (it’s different in every row)');warn.push('Would adding or averaging these numbers mean anything?')}
+ if(c.kind==='number'||c.kind==='percent'){pos.push('the height or size of each mark');
+  const rP=F.rels.find(x=>x.parts.some(p=>p.j===c.j)),rT=F.rels.find(x=>x.total.j===c.j);
+  if(rP){const tv=ds.rows.map(x=>num(x[rP.total.j])).filter(x=>!isNaN(x)),mn=Math.min(...tv),mx=Math.max(...tv);warn.push(mx!==mn?`This is one part of <b>${esc(rP.total.name)}</b>, and that total isn’t the same in every row (${fmt(mn)} to ${fmt(mx)}). Is comparing ${esc(c.name)} fair across rows? What could you do about it?`:`This is one part of ${esc(rP.total.name)}.`)}
+  if(rT)warn.push(`This is the total of ${rT.parts.length} other columns. Does it answer your question, or does one of the parts?`);
+  if(c.kind==='percent'){const tot=ds.rows.reduce((a,x)=>a+(num(x[c.j])||0),0);if(Math.abs(tot-100)>.5)warn.push(`The rows add up to ${fmt(tot)}%, not 100%. Could the rows overlap?`)}
+  if(c.zeros)warn.push(`${c.zeros} zero${c.zeros>1?'s':''}: none happened, or no data?`);if(c.missing)warn.push(`${c.missing} blank${c.missing>1?'s':''}. They would be left out.`);
+  if(F.mk&&F.mk.length>1){const k=[...F.mk].sort((a,b)=>b.uniq-a.uniq)[0],o=F.mk.filter(x=>x!==k);warn.push(`Each ${esc(k.name)} has ${Math.round(n/k.uniq)} rows (one per ${o.map(x=>esc(x.name)).join(', ')}). If you add them up, what would the total cover?`)}}
+ const R=[['','not decided'],['bars',S.sk.kind==='pie'?'the slices':'the bars / dots'],['height','the height / size'],['color','colors'],['filter','only some rows'],['none','not using']];
+ return `<div class="vc ${h.length?'hit':''} ${r&&r!=='none'?'used':''}"><div class="vh"><b>${esc(c.name)}</b><span class="tag k-${c.kind}">${KL[c.kind]}</span></div>
+ ${h.length?`<p class="vhit">${h.map(x=>`In your ${x.l}: “${x.words.map(esc).join('”, “')}”`).join('<br>')}</p>`:''}
+ <p class="vpos">Could be ${pos.join('; or ')}.</p>${warn.length?`<ul class="vw">${warn.map(w=>`<li>${w}</li>`).join('')}</ul>`:''}
+ <div class="vrole"><label>I’ll use it as<select data-k="role" data-j="${c.j}">${R.map(([v,t])=>`<option value="${v}" ${r===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ ${r==='filter'?`<label>Only rows where it is<select data-k="fVal"><option value="">pick a value</option>${vals.slice(0,80).map(v=>`<option ${S.chart.fVal===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`:''}
+ ${r?`<label>Why?<input data-k="rolewhy" data-j="${c.j}" value="${esc(S.rwhy[c.j]||'')}" placeholder="Because…"></label>`:''}</div></div>`}
+function planHTML(){const sk=S.sk,sp=S.chart,w=mw(),A=S.A;const cards=A.map(c=>({c,h:dpvHits(c)}));const top=cards.filter(x=>x.h.length||S.roles[x.c.j]),rest=cards.filter(x=>!(x.h.length||S.roles[x.c.j]));
+ const miss=dpvMissing(),nb=Object.values(S.roles).filter(r=>r==='bars').length,catName=sp.cat===''?'…':S.ds.cols[+sp.cat];
+ return `<div class="q plan"><h3>Visual plan</h3><p class="empty" style="margin:0">For each variable, the tool shows what it could do and what to watch for, based on your DPV. You decide.</p>
+ <div class="fld"><span>My picture uses</span><div class="seg">${[['bars','Bars'],['line','A line'],['pie','A pie'],['dots','Dots'],['other','Something else']].map(([v,t])=>`<button data-kind="${v}" class="${sk.kind===v?'on':''}" aria-pressed="${sk.kind===v}">${t}</button>`).join('')}</div></div>
+ ${!S.dom&&!S.pur&&!S.take?'<p class="take">Write your Domain and Purpose first, and this panel will show which variables connect to them. <button data-go="3">Go to Question</button></p>':''}
+ ${miss.length?`<div class="vc miss"><div class="vh"><b>Words in your DPV that no column covers</b></div><p class="vhit">${miss.map(m=>`“${esc(m)}”`).join(', ')}</p><p class="vpos">How could you show ${miss.length>1?'these':'this'}? Is there a column that stands for ${miss.length>1?'them':'it'}, or would you need more data?</p></div>`:''}
+ ${top.length?`<p class="vsec">Connected to your DPV (${top.filter(x=>x.h.length).length})</p>${top.map(x=>varCard(x.c,x.h)).join('')}`:''}
+ ${rest.length?`<details class="vmore"><summary>Other variables (${rest.length})</summary>${rest.map(x=>varCard(x.c,x.h)).join('')}</details>`:''}
+ ${nb>1?'<p class="take">Two variables are set as the bars. A simple chart has one; the other could be colors or a filter. Which will you keep?</p>':''}
+ ${sp.cat!==''&&sp.vals.length?`<div class="fld"><span>Rows with the same ${esc(catName)}</span><div class="seg">${[['sum','Add up'],['avg','Average'],['count','Count rows'],['none','Don’t combine']].map(([v,t])=>`<button data-agg="${v}" class="${sp.agg===v?'on':''}" aria-pressed="${sp.agg===v}">${t}</button>`).join('')}</div></div>`:''}
+ <label>One ${w} in my sketch stands for…<input data-k="markIs" value="${esc(sk.markIs)}" placeholder="e.g. one county in 2025">${said()?`<small class="empty">You said one row of the table is “${esc(said())}”.</small>`:''}</label>
+ <label>Title on my sketch<input data-k="skTitle" value="${esc(sk.title)}" placeholder="What should your audience see first?"></label></div>`}
+
+/* ---------- sketch board, connected to DPV ---------- */
+const HEX={dom:'#00a05a',pur:'#0a5cff',aud:'#ffb400',take:'#e6261f'},LET={dom:'D',pur:'P',aud:'A',take:'T'};
+const DPVN=[['dom','Domain'],['pur','Purpose'],['aud','Audience'],['take','Takeaway']],nlabel=k=>DPVN.find(x=>x[0]===k)[1];
+const PEN=['#14171c','#0a5cff','#e6261f','#00a05a'];
+function skFresh(){return{strokes:[],texts:[],pins:[],tool:'pen',color:'#14171c',frame:'',kind:'',markIs:'',title:'',peek:false,peekNote:'',hist:[],armed:'',trace:false,diff:null}}
+function skSum(){if(!specReady())return null;const r=compute(S.chart);if(r.msg||!r.labels.length)return null;const per=r.groups.reduce((a,g)=>a+g.length,0)/r.groups.length;return{n:r.labels.length,per:Math.round(per*10)/10}}
+function skDiff(prev){const now=skSum();S.sk.diff=(prev||now)&&JSON.stringify(prev)!==JSON.stringify(now)?{prev,now}:null}
+const mw=()=>({bars:'bar',line:'point',pie:'slice',dots:'dot'})[S.sk.kind]||'mark';
+const specReady=()=>S.chart.cat!==''&&S.chart.vals.length>0;
+const pathD=pts=>'M'+pts.map(p=>p.join(' ')).join(' L');
+function frameSVG(f){const g='class="guide" fill="none" stroke="#c9ced6" stroke-width="3" stroke-dasharray="10 9"';return f==='axes'?`<path ${g} d="M90 40 V410 H760"/>`:f==='circle'?`<circle ${g} cx="400" cy="235" r="175"/>`:''}
+const skInner=sk=>frameSVG(sk.frame)+sk.strokes.map((s,i)=>`<path class="stk" data-si="${i}" d="${s.d}" stroke="${s.c}" stroke-width="${s.w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+sk.texts.map((t,i)=>`<text class="stx" data-ti="${i}" x="${t.x}" y="${t.y}" fill="${t.c}">${esc(t.t)}</text>`).join('');
+const pinsSVG=sk=>sk.pins.map((p,i)=>`<g class="pin" data-pi="${i}"><circle cx="${p.x}" cy="${p.y}" r="13" fill="${HEX[p.k]}" stroke="#fff" stroke-width="3"/><text class="pinl" x="${p.x}" y="${p.y+4}" text-anchor="middle">${LET[p.k]}</text>${p.label?`<text class="pint" x="${p.x+19}" y="${p.y+5}">${esc(p.label)}</text>`:''}</g>`).join('');
+function legendHTML(){const sp=S.chart,A=S.A,sk=S.sk,w=mw(),cats=A.filter(c=>['words','year','label'].includes(c.kind)),catName=sp.cat===''?'…':sp.cat==='__cols__'?'column':S.ds.cols[+sp.cat];
+ const fv=sp.fCol!==''?[...new Set(S.ds.rows.map(r=>r[+sp.fCol]))].slice(0,80):[];
+ return `<div class="q"><h3>What is your sketch made of?</h3><p>Tell the board what each part of your drawing stands for in the data.</p>
+ <div class="fld"><span>My picture uses</span><div class="seg">${[['bars','Bars'],['line','A line'],['pie','A pie'],['dots','Dots'],['other','Something else']].map(([v,t])=>`<button data-kind="${v}" class="${sk.kind===v?'on':''}" aria-pressed="${sk.kind===v}">${t}</button>`).join('')}</div></div>
+ <label>One ${w} in my sketch stands for…<input data-k="markIs" value="${esc(sk.markIs)}" placeholder="e.g. one county in 2025">${said()?`<small class="empty">You said one row of the table is “${esc(said())}”.</small>`:''}</label>
+ <div class="fld"><label for="cCat">${sk.kind==='pie'?'Each slice is one':`Each ${w} is one`}</label><select id="cCat" data-k="cat"><option value="">(not decided yet)</option>${cats.map(c=>`<option value="${c.j}" ${sp.cat===String(c.j)?'selected':''}>${esc(c.name)}</option>`).join('')}<option value="__cols__" ${sp.cat==='__cols__'?'selected':''}>of the number columns I pick</option></select></div>
+ <div class="fld"><span>${sk.kind==='pie'?'Slice size':'Height or position'} shows</span><div class="opts">${A.filter(c=>c.numeric).map(c=>`<label><input type="checkbox" data-k="val" value="${c.j}" ${sp.vals.includes(c.j)?'checked':''}>${esc(c.name)}${c.kind==='label'||c.kind==='year'?` <span class="tag k-${c.kind}">${KL[c.kind]}</span>`:''}</label>`).join('')}</div></div>
+ <div class="fld"><span>Rows with the same ${esc(catName)}</span><div class="seg">${[['sum','Add up'],['avg','Average'],['count','Count rows'],['none','Don’t combine']].map(([v,t])=>`<button data-agg="${v}" class="${sp.agg===v?'on':''}" aria-pressed="${sp.agg===v}">${t}</button>`).join('')}</div></div>
+ <div class="fld"><label for="fCol">Only rows where (optional)</label><select id="fCol" data-k="fCol"><option value="">All rows</option>${cats.map(c=>`<option value="${c.j}" ${sp.fCol===String(c.j)?'selected':''}>${esc(c.name)}</option>`).join('')}</select>${sp.fCol!==''?`<select data-k="fVal" aria-label="equals"><option value="">is anything</option>${fv.map(v=>`<option ${sp.fVal===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:''}</div>
+ <label>Title on my sketch<input data-k="skTitle" value="${esc(sk.title)}" placeholder="What should your audience see first?"></label></div>`}
+function sketchChecks(){const sp=S.chart,sk=S.sk,w=mw(),res=specReady()?compute(sp):null;let h='<h3>Check your sketch</h3><p class="empty" style="margin:0">Questions, not grades. You decide what to change.</p>';
+ if(sk.diff){const{prev,now}=sk.diff,f=x=>x?`<b>${x.n}</b> ${w}${x.n>1?'s':''}, each made from <b>${x.per}</b> row${x.per!==1?'s':''}`:'no chart yet';h+=`<div class="chg"><b>What your last plan change did to the data</b><br>Before: ${f(prev)}. Now: ${f(now)}. Does your sketch still match?</div>`}
+ h+='<div class="links">'+[['pur','Which part of your sketch answers your question?'],['take','Where will your audience see your takeaway?'],['aud','What will your audience need explained? Put a note there.']].map(([k,q])=>{const ps=sk.pins.filter(p=>p.k===k);
+  return `<div class="lk" style="--c:${HEX[k]}"><b>${nlabel(k)}</b> ${ps.length?`connects to ${ps.map(p=>`“${esc(p.label||'a spot on the sketch')}”`).join(', ')}`:`<span class="empty">not connected yet.</span> ${q} Drag the ● from the ${nlabel(k)} note onto it.`}</div>`}).join('')+'</div>';
+ const C=[];
+ if(S.take){const tw=new Set((sk.title.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>!STOP.has(x)).map(stem)),kw=(S.take.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>!STOP.has(x)).map(stem);
+  if(!sk.title)C.push({id:'title',c:'var(--red)',title:'Your title',body:`What title would tell ${esc(S.aud||'your audience')} your takeaway: “${esc(S.take)}”?`,ask:'A title I could use…'});
+  else if(!kw.some(x=>tw.has(x)))C.push({id:'title2',c:'var(--red)',title:'Title and takeaway',body:`Your title “${esc(sk.title)}” and your takeaway “${esc(S.take)}” use different words. Would your audience get your takeaway from the title?`,opts:['Yes','I’ll change the title','I’ll change the takeaway'],ask:'Why?'})}
+ if(res&&!res.msg){const g=res.groups[0];C.push({id:'one',c:'var(--blue)',title:`What one ${w} is, in the data`,body:`With these settings, each ${w} is made from <b>${g.length} row${g.length>1?'s':''}</b> of the table${g.length>1?`, which have ${diffs(g)}`:''}. ${sk.markIs?`You wrote that one ${w} is “${esc(sk.markIs)}”. Do those match?`:`What does one ${w} stand for?`}`,ask:'What I notice…'});
+  if(['bars','dots','pie'].includes(sk.kind))C.push({id:'count',c:'var(--k)',title:`Count your ${w}s`,body:`How many ${w}s did you draw? With your plan, the data makes <b>${res.labels.length}</b>.`,ask:'I drew… / What I’ll do…'});
+  C.push(...checks(sp,res));
+  const conf=[...sp.vals,sp.cat==='__cols__'?null:+sp.cat].filter(j=>j!=null&&S.A[j]&&S.A[j].confusing);if(S.aud&&conf.length)C.push({id:'audlab',c:'var(--amber)',title:'Labels for your audience',body:`Will ${esc(S.aud)} know what “${esc(S.A[conf[0]].name)}” means? How will you label it on your sketch?`,ask:'My label…'})}
+ h+=C.map(ckHTML).join('')||'';
+ if(!res)h+='<p class="empty">Fill in “Each … is one” and “Height or position shows” to see questions about your data.</p>';
+ h+=`<div class="peek">${sk.peek&&res&&!res.msg?`<h3>The real data, with your settings</h3><div class="fig sm"><svg id="peekc"></svg></div><div class="legend">${legend(res,sp.mark)}</div><label>Compare it with your sketch. What’s the same? What’s different?<input data-k="peekNote" value="${esc(sk.peekNote)}"></label><button data-peek="0">Hide the real data</button>`:`<button data-peek="1" ${res&&!res.msg?'':'disabled'}>Peek at the real data</button> <small class="empty">Optional. Sketch first, then compare.</small>`}</div>`;
+ return h}
+function vSketch(){const sk=S.sk;
+ const notes=DPVN.map(([k,l])=>`<div class="dn" data-n="${k}" style="--c:${HEX[k]}"><b>${l}</b><p>${S[k]?esc(S[k]):'<span class="empty">Not written yet</span>'}</p><button class="hdl ${sk.armed===k?'armed':''}" data-h="${k}" aria-label="Connect ${l} to your sketch" title="Drag onto your sketch, or tap then tap the sketch"></button></div>`).join('')+(S.pred?`<div class="dn" style="--c:#7a7f87"><b>Your guess</b><p>${esc(S.pred)}</p></div>`:'');
+ return `<section class="step"><div><h2>Sketch your visual</h2><p class="lead">Plan your visual on the left, sketch it on the right, like on paper. Connect the sketch to your DPV: drag a ● from a note onto the part of your sketch it goes with.</p></div>
+ <div class="vs">${planHTML()}<div class="side"><div class="tools"><div class="seg" role="group" aria-label="Tool">${[['pen','Pen'],['text','Text'],['eraser','Eraser']].map(([v,t])=>`<button data-tool="${v}" class="${sk.tool===v?'on':''}" aria-pressed="${sk.tool===v}">${t}</button>`).join('')}</div>
+  <div class="row" role="group" aria-label="Color">${PEN.map(c=>`<button class="sw ${sk.color===c?'on':''}" data-color="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Guide">${[['','No guide'],['axes','Axes'],['circle','Circle']].map(([v,t])=>`<button data-frame="${v}" class="${sk.frame===v?'on':''}">${t}</button>`).join('')}</div>
+  <div class="row"><button data-undo>Undo</button><button data-clear>Clear</button><button data-trace class="${sk.trace?'on':''}" ${specReady()?'':'disabled title="Plan your variables first"'} aria-pressed="${sk.trace}">${sk.trace?'Hide real data underneath':'Show real data underneath'}</button><button class="link" data-go="3">Edit my DPV</button></div></div>
+ <div class="board" id="board"><div class="dnotes">${notes}</div><div class="canvas"><svg class="under" id="under" ${sk.trace&&specReady()?'':'hidden'} aria-hidden="true"></svg><div class="armtip" id="armtip" ${sk.armed?'':'hidden'}>Tap your sketch where <b>${sk.armed?nlabel(sk.armed):''}</b> connects</div><svg id="sk" viewBox="0 0 800 480" role="img" aria-label="Your sketch">${skInner(sk)}${pinsSVG(sk)}<path id="live" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><svg class="wires" id="wires" aria-hidden="true"></svg></div>
+ <div class="q" id="skchecks">${sketchChecks()}</div>
+ <div class="q"><h3>What does your sketch say?</h3><input data-k="say" value="${esc(S.say)}" placeholder="One sentence, in your words">
+  <div class="fld"><span>Does it show your takeaway?</span><div class="opts">${['Yes','Partly','No'].map(o=>`<label><input type="radio" name="sup" data-k="sup" value="${o}" ${S.sup===o?'checked':''}>${o}</label>`).join('')}</div></div>
+  <div class="row"><button class="pri" id="saveSketch">Save this sketch</button><span class="empty">${S.tries.length} saved. Try another version too: clear the board (Undo brings it back).</span></div></div></div></div>
+ ${nav()}</section>`}
+function redraw(chk){const s=$('#sk');if(!s)return;s.innerHTML=skInner(S.sk)+pinsSVG(S.sk)+'<path id="live" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';wires();if(chk){const c=$('#skchecks');if(c)c.innerHTML=sketchChecks();peekDraw()}}
+function wires(tmp){const b=$('#board'),w=$('#wires'),svg=$('#sk');if(!b||!w||!svg)return;const br=b.getBoundingClientRect(),ctm=svg.getScreenCTM();if(!ctm)return;
+ w.setAttribute('viewBox',`0 0 ${br.width} ${br.height}`);const from=k=>{const h=b.querySelector(`.hdl[data-h="${k}"]`).getBoundingClientRect();return[h.left+h.width/2-br.left,h.top+h.height/2-br.top]};
+ const curve=(a,c,col)=>{const m=(a[1]+c[1])/2;return`<path d="M${a[0]},${a[1]} C${a[0]},${m} ${c[0]},${m} ${c[0]},${c[1]}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="7 5"/>`};
+ w.innerHTML=S.sk.pins.map(p=>{const q=svg.createSVGPoint();q.x=p.x;q.y=p.y;const c=q.matrixTransform(ctm);return curve(from(p.k),[c.x-br.left,c.y-br.top],HEX[p.k])}).join('')+(tmp?curve(from(tmp.k),[tmp.x-br.left,tmp.y-br.top],HEX[tmp.k]):'')}
+let skLogT;const skNote=()=>{clearTimeout(skLogT);skLogT=setTimeout(()=>log(4,'Sketching',`${S.sk.strokes.length} strokes, ${S.sk.texts.length} labels`,'',true),2500)};
+function askAt(cx,cy,ph,cb){const b=$('#board');if(!b)return;b.querySelector('.pinask')?.remove();const br=b.getBoundingClientRect();const d=document.createElement('div');d.className='pinask';
+ d.style.left=Math.max(8,Math.min(cx-br.left,br.width-330))+'px';d.style.top=(cy-br.top+18)+'px';d.innerHTML=`<input placeholder="${esc(ph)}" aria-label="${esc(ph)}"><button class="pri">OK</button>`;b.appendChild(d);
+ const inp=d.querySelector('input'),ok=()=>{const v=inp.value.trim();d.remove();if(v)cb(v)};inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ok()}if(e.key==='Escape')d.remove()});d.querySelector('button').onclick=ok;inp.focus();setTimeout(()=>inp.focus(),0)}
+function addPin(k,x,y,cx,cy){const sk=S.sk;sk.pins.push({k,x,y,label:''});sk.hist.push({t:'add',k:'pins'});const i=sk.pins.length-1;sk.armed='';setArm('');
+ log(4,`Connected ${nlabel(k)} to the sketch`,S[k]||'(not written yet)','');redraw(true);askAt(cx,cy,'Which part of your sketch is this?',v=>{sk.pins[i].label=v;log(4,`${nlabel(k)} connects to`,v,S[k]||'');redraw(true)})}
+function bindBoard(){const svg=$('#sk');if(!svg)return;const sk=S.sk;const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[Math.round(q.x),Math.round(q.y)]};let cur=null,drag=null;
+ svg.addEventListener('pointerdown',e=>{const t=e.target,pg=t.closest('[data-pi]');
+  if(sk.armed){e.preventDefault();const[x,y]=pt(e);addPin(sk.armed,x,y,e.clientX,e.clientY);return}
+  if(sk.tool==='eraser'){let k=null,i=null;if(t.dataset.si!=null){k='strokes';i=+t.dataset.si}else if(t.dataset.ti!=null){k='texts';i=+t.dataset.ti}else if(pg){k='pins';i=+pg.dataset.pi}
+   if(k){const v=sk[k].splice(i,1)[0];sk.hist.push({t:'del',k,i,v});if(k==='pins')log(4,`Removed a ${nlabel(v.k)} connection`,v.label,'');redraw(k==='pins')}return}
+  if(pg){drag=+pg.dataset.pi;svg.setPointerCapture(e.pointerId);return}
+  if(sk.tool==='text'){e.preventDefault();const[x,y]=pt(e);askAt(e.clientX,e.clientY,'Type a label for your sketch',v=>{sk.texts.push({x,y,t:v,c:sk.color});sk.hist.push({t:'add',k:'texts'});log(4,'Added a label to the sketch',v,'',true);redraw()});return}
+  svg.setPointerCapture(e.pointerId);cur=[pt(e)]});
+ svg.addEventListener('pointermove',e=>{if(cur){cur.push(pt(e));const l=$('#live');l.setAttribute('d',pathD(cur));l.setAttribute('stroke',sk.color)}else if(drag!=null){const[x,y]=pt(e);sk.pins[drag].x=x;sk.pins[drag].y=y;redraw()}});
+ const end=()=>{if(cur){if(cur.length>1){sk.strokes.push({d:pathD(cur.filter((p,i)=>i%2===0||i===cur.length-1)),c:sk.color,w:4});sk.hist.push({t:'add',k:'strokes'});skNote()}cur=null;redraw()}if(drag!=null){drag=null}};
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ document.querySelectorAll('.hdl').forEach(h=>h.addEventListener('pointerdown',e=>{e.preventDefault();const k=h.dataset.h;h.setPointerCapture(e.pointerId);let moved=false;
+  const mv=ev=>{moved=true;wires({k,x:ev.clientX,y:ev.clientY})};
+  const up=ev=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);wires();const r=svg.getBoundingClientRect();
+   if(moved&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){const[x,y]=pt(ev);addPin(k,x,y,ev.clientX,ev.clientY)}
+   else if(!moved)setArm(sk.armed===k?'':k)};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)}))}
+function setArm(k){S.sk.armed=k;document.querySelectorAll('.hdl').forEach(h=>h.classList.toggle('armed',h.dataset.h===k));const t=$('#armtip');if(t){t.hidden=!k;t.innerHTML=k?`Tap your sketch where <b>${nlabel(k)}</b> connects`:''}}
+function peekDraw(){const p=$('#peekc');if(!p)return;const res=compute(S.chart);if(S.peekRo)S.peekRo.disconnect();S.peekRo=new ResizeObserver(()=>draw(p,res,S.chart.mark));S.peekRo.observe(p)}
+function skUndo(){const sk=S.sk,h=sk.hist.pop();if(!h)return;if(h.t==='add')sk[h.k].pop();if(h.t==='del')sk[h.k].splice(h.i,0,h.v);if(h.t==='clear')Object.assign(sk,h.prev);log(4,'Undo','', '',true);redraw(true)}
+function skClear(){const sk=S.sk;if(!sk.strokes.length&&!sk.texts.length&&!sk.pins.length)return;sk.hist.push({t:'clear',prev:{strokes:sk.strokes,texts:sk.texts,pins:sk.pins}});sk.strokes=[];sk.texts=[];sk.pins=[];log(4,'Cleared the board','Undo can bring it back','');redraw(true)}
+
+function longRows(){const ds=S.ds,st=S.stack,keep=ds.cols.map((c,j)=>j).filter(j=>!st.includes(j));
+ return {cols:[...keep.map(j=>ds.cols[j]),S.kname||'Kind',S.vname||'Value'],rows:ds.rows.flatMap(r=>st.map(j=>[...keep.map(k=>r[k]),ds.cols[j],r[j]]))}}
+const csvEsc=v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:String(v);
+const toCSV=(cols,rows)=>[cols,...rows].map(r=>r.map(csvEsc).join(',')).join('\n');
+const mini=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,5).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function vTab(){const ds=S.ds,A=S.A,lr=longRows(),k=S.stack.length;const data=S.shape==='long'&&k?toCSV(lr.cols,lr.rows):toCSV(ds.cols,ds.rows);
+ const trail=toCSV(['time','team','step','what','choice','reason'],S.log.slice().reverse().map(e=>[e.t.toLocaleString(),S.team,STEPS[e.step].t,e.what,e.dec,e.why]));
+ return `<section class="step"><div><h2>Bring it to Tableau</h2><p class="lead">Pick the table shape that fits your chart, then copy your data and your decision trail.</p></div>
+ <div class="q"><h3>1. Which table shape?</h3><p>Some Tableau charts are easier when number columns are stacked into rows. Compare the two. Nothing changes unless you choose it.</p>
+  <div class="fld"><span>Columns to stack</span><div class="opts">${A.filter(c=>c.numeric).map(c=>`<label><input type="checkbox" data-k="stack" value="${c.j}" ${S.stack.includes(c.j)?'checked':''}>${esc(c.name)}</label>`).join('')}</div></div>
+  <div class="two"><label>Name for the new “which column” column<input data-k="kname" value="${esc(S.kname)}"></label><label>Name for the new number column<input data-k="vname" value="${esc(S.vname)}"></label></div>
+  <div class="two"><div class="opt ${S.shape==='wide'?'on':''}"><h4>Keep as is</h4><p>${ds.rows.length} rows. One row = ${esc(S.rowOwn||S.rowIs||'? (go back to Rows)')}</p>${mini(ds.cols,ds.rows)}</div>
+   <div class="opt ${S.shape==='long'?'on':''}"><h4>Stack ${k} column${k===1?'':'s'}</h4><p>${ds.rows.length*k} rows. One row = one of your old rows × one of ${k} columns.</p>${k?mini(lr.cols,lr.rows):'<p>Pick columns to stack.</p>'}</div></div>
+  <div class="opts"><label><input type="radio" name="shape" data-k="shape" value="wide" ${S.shape==='wide'?'checked':''}>Keep as is</label><label><input type="radio" name="shape" data-k="shape" value="long" ${S.shape==='long'?'checked':''}>Stack columns</label></div>
+  <label>Why this shape?<input id="shapeWhy" value="${esc(S.shapeWhy)}" placeholder="Because in Tableau I want to…"></label>
+  <div class="row"><button class="pri" id="lockShape">Lock in my choice</button>${S.shapeLocked?'<span class="ok">Locked in</span>':''}</div></div>
+ <div class="q"><h3>2. Copy your files</h3><p>Paste the data into a new .csv file or a Google Sheet, then connect it in Tableau. Keep the decision trail with your project.</p>
+  <div class="two"><div><h4>Data (${S.shape==='long'&&k?'stacked':'as is'})</h4><textarea readonly id="outData" rows="8">${esc(data)}</textarea><button data-copy="outData">Copy data CSV</button></div>
+  <div><h4>Decision trail</h4><textarea readonly id="outLog" rows="8">${esc(trail)}</textarea><button data-copy="outLog">Copy trail CSV</button></div></div></div>
+ <div class="q"><h3>Your DPV so far</h3><p><b>Domain:</b> ${esc(S.dom)||'<span class="empty">not yet</span>'}<br><b>Purpose:</b> ${esc(S.pur)||'<span class="empty">not yet</span>'} ${S.aud?`(for ${esc(S.aud)})`:''}<br><b>Takeaway:</b> ${esc(S.take)||'<span class="empty">not yet</span>'}</p>
+  <div><b>Visual (sketches):</b>${S.tries.length?`<ol>${S.tries.map(t=>`<li>${t.svg?`<svg class="thumb" viewBox="0 0 800 480" role="img" aria-label="Saved sketch">${t.svg}</svg>`:''}${esc(t.desc)}${t.links?`<br><span class="empty">Connections: ${esc(t.links)}</span>`:''}<br><span class="empty">Says: ${esc(t.say||'—')} · Supports takeaway: ${esc(t.sup||'—')}</span></li>`).join('')}</ol>`:' <span class="empty">none saved yet</span>'}</div></div>${nav()}</section>`}
+
+const nav=()=>`<div class="nav">${S.step>0?`<button data-go="${S.step-1}">← ${STEPS[S.step-1].t}</button>`:'<span></span>'}${S.step<5?`<button class="pri" data-go="${S.step+1}">Next: ${STEPS[S.step+1].t} →</button>`:''}</div>`;
+const done=i=>[S.rowIs||S.rowSent,Object.values(S.cn).some(o=>o.mean),S.relFinal||Object.keys(S.th).some(k=>/^(key|pair|id|rel|map|pct)/.test(k)&&S.th[k].msgs.length),S.take,S.tries.length,S.shapeLocked][i];
+
+let ro,rendering=false,ptrDown=false,pending=false;
+document.addEventListener('pointerdown',()=>{ptrDown=true},true);
+document.addEventListener('pointerup',()=>{ptrDown=false;if(pending){pending=false;setTimeout(render,0)}},true);
+const soft=()=>{if(ptrDown)pending=true;else render()};
+function render(){if(rendering)return;rendering=true;try{const a=document.activeElement;if(a&&a!==document.body&&a.id!=='ptIn'&&$('#main').contains(a))a.blur();draw0()}finally{rendering=false}}
+function draw0(){$('#metro').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}" style="--c:${s.c}" class="${i===S.step?'on':''} ${done(i)?'done':''}" aria-current="${i===S.step?'step':'false'}"><span class="dot">${done(i)?'':i+1}</span><b>${s.t}</b><small>${s.s}</small></button>`).join('');
+ $('#main').innerHTML=[vRows,vCols,vRel,vQ,vSketch,vTab][S.step]();$('.wrap').classList.toggle('wide',S.step<3||S.step===4);
+ if(ro)ro.disconnect();
+ if(S.step<3){ro=new ResizeObserver(()=>placeNotes());ro.observe($('.gwrap'));requestAnimationFrame(placeNotes)}
+  if(S.step===4){bindBoard();requestAnimationFrame(()=>wires());peekDraw();const u=$('#under'),ur=S.sk.trace&&specReady()?compute(S.chart):null;ro=new ResizeObserver(()=>{wires();if(ur&&u&&!u.hidden)draw(u,ur,S.chart.mark)});ro.observe($('#board'))}
+ if(false){const res=compute(S.chart);const pairs=[[$('#chart'),res,S.chart.mark]];
+  if(S.cmp)['A','B'].forEach(x=>pairs.push([$('#cmp'+x),compute(S.cmp[x]),S.cmp[x].mark]));
+  ro=new ResizeObserver(()=>pairs.forEach(p=>draw(...p)));pairs.forEach(p=>ro.observe(p[0]));
+  const d=descSpec(S.chart);clearTimeout(S.pvT);S.pvT=setTimeout(()=>{if(S.lastPv!==d&&S.step===4){S.lastPv=d;log(4,'Previewed',d,'',true)}},1500)}
+ renderLog()}
+
+/* ---------- events ---------- */
+const main=$('#main');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go!==undefined){S.step=+d.go;render();window.scrollTo({top:0});return}
+ if(!main.contains(b))return;
+ if(b.classList.contains('chip')){const t=$('#rowSent'),p=t.selectionStart??t.value.length;t.value=t.value.slice(0,p)+d.v+t.value.slice(p);t.focus();t.selectionStart=t.selectionEnd=p+d.v.length;return}
+ if(d.pt){ptAct(d.pt);return}
+ if(d.nsend){noteAct('send',d.nsend,b);return}if(d.nhint){noteAct('hint',d.nhint,b);return}if(d.nopen){noteAct('open',d.nopen,b);return}
+ if(d.col!==undefined){S.selCol=+d.col;log(1,'Looked closely at column',S.ds.cols[S.selCol],'',true);render();return}
+ if(b.hasAttribute('data-newrow')){const n=nRows();let q;do{q=Math.floor(Math.random()*n)}while(n>1&&q===S.rowPick);S.rowPick=q;render();const tr=document.querySelector(`.grid tr[data-r="${q}"]`);if(tr)tr.scrollIntoView({block:'center',behavior:'smooth'});return}
+ if(b.id==='saveSent'){S.rowSent=$('#rowSent').value.trim();if(S.rowSent)log(0,'Row as a sentence',S.rowSent,'');render();if(S.rowSent)ptNew(0,sentPrompts(S.rowSent));return}
+ if(b.id==='pickRow'){const n=S.ds.rows.length;let p;do{p=Math.floor(Math.random()*n)}while(n>1&&p===S.rowPick);S.rowPick=p;S.rowSent=$('#rowSent').value;render();return}
+ if(d.kind){S.sk.kind=d.kind;S.chart.mark={bars:'bar',line:'line',pie:'pie'}[d.kind]||'bar';log(4,'Sketch uses',b.textContent,'');render();return}
+ if(d.tool){S.sk.tool=d.tool;S.sk.armed='';render();return}
+ if(d.color){S.sk.color=d.color;if(S.sk.tool==='eraser')S.sk.tool='pen';render();return}
+ if(d.frame!==undefined){S.sk.frame=d.frame;log(4,'Guide on the board',b.textContent,'',true);redraw();document.querySelectorAll('[data-frame]').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(b.hasAttribute('data-trace')){S.sk.trace=!S.sk.trace;log(4,S.sk.trace?'Showed real data under the sketch':'Hid real data under the sketch',descSpec(S.chart),'');render();return}
+ if(b.hasAttribute('data-undo')){skUndo();return}if(b.hasAttribute('data-clear')){skClear();return}
+ if(d.peek){S.sk.peek=d.peek==='1';log(4,S.sk.peek?'Peeked at the real data':'Hid the real data',descSpec(S.chart),'');render();return}
+ if(b.id==='saveSketch'){const sk=S.sk,t={desc:`${sk.kind?b.closest('main').querySelector('[data-kind].on')?.textContent+' sketch':'Sketch'}${specReady()?' · '+descSpec(S.chart):''}`,say:S.say,sup:S.sup,svg:skInner(sk)+pinsSVG(sk),links:sk.pins.map(p=>`${nlabel(p.k)} → ${p.label||'a spot'}`).join('; ')};S.tries.push(t);log(4,'Saved a sketch',t.desc,`Says: ${t.say||'—'} · Shows takeaway: ${t.sup||'—'} · Links: ${t.links||'none'}`);S.say='';S.sup='';render();return}
+ if(d.agg){const pv=S.step===4?skSum():null;S.chart.agg=d.agg;if(S.step===4){skDiff(pv);log(4,'Rows with the same value will be',b.textContent,'')}render();return}
+ if(d.cmp){const A={...S.chart,vals:[...S.chart.vals]},B={...A,vals:[...A.vals]};
+  if(d.cmp==='agg')B.agg=A.agg==='avg'?'sum':'avg';else B.mark=A.mark==='pie'?'bar':'pie';S.cmp={A,B,type:d.cmp};render();return}
+ if(d.pick){const c=S.cmp[d.pick],o=S.cmp[d.pick==='A'?'B':'A'];log(4,'Compared side by side',`Chose ${descSpec(c)} over ${descSpec(o)}`,$('#cmpWhy').value);S.chart=c;S.cmp=null;render();return}
+ if(b.id==='cmpClose'){log(4,'Compared side by side','Closed without choosing',$('#cmpWhy').value);S.cmp=null;render();return}
+ if(b.id==='saveTry'){const t={desc:descSpec(S.chart),say:S.say,sup:S.sup};S.tries.push(t);log(4,'Saved a chart try',t.desc,`Says: ${t.say||'—'} · Supports takeaway: ${t.sup||'—'}`);S.say='';S.sup='';render();return}
+ if(b.id==='lockShape'){S.shapeWhy=$('#shapeWhy').value;S.shapeLocked=true;log(5,'Table shape',S.shape==='long'?`Stack ${S.stack.map(j=>S.ds.cols[j]).join(', ')} into “${S.kname}” + “${S.vname}”`:'Keep as is',S.shapeWhy);render();return}
+ if(d.copy){const t=$('#'+d.copy);t.select();const ok=()=>{b.textContent='Copied';setTimeout(()=>render(),1200)};try{navigator.clipboard.writeText(t.value).then(ok,()=>{b.textContent='Selected — press Ctrl+C'})}catch(_){b.textContent='Selected — press Ctrl+C'}}});
+
+main.addEventListener('keydown',e=>{if(e.target.id==='ptIn'&&e.key==='Enter'){e.preventDefault();ptAct('send')}
+ if(e.target.matches('input[data-nin]')&&e.key==='Enter'){e.preventDefault();const b=e.target.closest('.note').querySelector('[data-nsend]');if(b)noteAct('send',b.dataset.nsend,b)}});
+main.addEventListener('click',e=>{if(S.step!==0)return;const td=e.target.closest('.grid td[data-c]');if(!td)return;const r=+td.parentElement.dataset.r;if(r!==S.rowPick)return;
+ const t=[...document.querySelectorAll(`.note[data-note="read-${r}"] [data-nin]`)].find(x=>x.offsetParent);if(!t)return;const v=S.ds.rows[r][+td.dataset.c];const p=t.selectionStart??t.value.length;
+ t.value=t.value.slice(0,p)+(p&&!/\s$/.test(t.value.slice(0,p))?' ':'')+v+t.value.slice(p);t.focus()});
+main.addEventListener('mouseover',e=>{const n=e.target.closest('.note');if(n&&n!==S.hov){if(S.hov)litRows(S.notes[S.hov.dataset.note],false);S.hov=n;litRows(S.notes[n.dataset.note],true)}else if(!n&&S.hov){litRows(S.notes[S.hov.dataset.note],false);S.hov=null}});
+main.addEventListener('change',e=>{if(e.target.id==='ptIn'||e.target.hasAttribute('data-nin'))return;const el=e.target,k=el.dataset.k;if(!k)return;const v=el.value,sp=S.chart;
+ const cn=j=>(S.cn[j]=S.cn[j]||{f:{}});const cname=j=>S.ds.cols[j];
+ switch(k){
+ case'rowIs':case'rowOwn':{if(k==='rowIs')S.rowIs=v;else S.rowOwn=v.trim();log(0,k==='rowIs'?'One row stands for':'One row is (own words)',k==='rowIs'?v:S.rowOwn,'');soft();break}
+ case'mean':cn(el.dataset.j).mean=v.trim();log(1,`${cname(el.dataset.j)} means`,v.trim(),'');S.selCol=+el.dataset.j;soft();break;
+ case'rel':S.relAns[el.dataset.i]=v.trim();log(1,'Row/column relationship',v.trim(),el.dataset.t);break;
+ case'unit':cn(el.dataset.j).unit=v.trim();log(1,`${cname(el.dataset.j)} unit`,v.trim(),'');if(S.selCol!==+el.dataset.j){S.selCol=+el.dataset.j;soft()}break;
+ case'flag':cn(el.dataset.j).f[el.dataset.f]=v.trim();log(1,`${cname(el.dataset.j)}: ${el.closest('.flag').querySelector('p').textContent}`,v.trim(),'');break;
+ case'dom':case'pur':case'aud':case'take':{S[k]=v.trim();log(3,{dom:'Domain',pur:'Purpose',aud:'Audience',take:'Takeaway'}[k],S[k],'');soft();if(!S[k])break;
+  if(k==='pur'){const it=fit(S.pur),o={look:0,unk:1,found:2};ptNew(3,it.filter(x=>x.p).sort((a,b)=>o[a.s]-o[b.s]).map(x=>x.p).concat([{html:'Who would want to know the answer to this question, and why?',hint:'Think about your audience.'}]))}
+  if(k==='take')ptNew(3,takePrompts());if(k==='aud')ptNew(3,audPrompts());break}
+ case'cat':sp.cat=v;soft();break;
+ case'val':{const j=+v;sp.vals=el.checked?[...sp.vals,j]:sp.vals.filter(x=>x!==j);soft();break}
+ case'fCol':sp.fCol=v;sp.fVal='';soft();break;
+ case'fVal':{const pv=S.step===4?skSum():null;sp.fVal=v;if(S.step===4)skDiff(pv);soft();break}
+ case'ck':(S.ck[el.dataset.key]=S.ck[el.dataset.key]||{}).a=v;log(4,el.dataset.t,v,S.ck[el.dataset.key].w||'');break;
+ case'ckw':case'ckw2':{const o=(S.ck[el.dataset.key]=S.ck[el.dataset.key]||{});o[k==='ckw'?'w':'w2']=v.trim();log(4,el.dataset.t,k==='ckw'?(o.a||'(answer)'):'If rows were removed…',v.trim());break}
+ case'say':S.say=v.trim();break;
+ case'relFinal':S.relFinal=v.trim();log(2,'Putting it together: one row is',S.relFinal,said()?'In Rows: '+said():'');soft();break;
+ case'role':{const j=+el.dataset.j;const pv=skSum();if(v)S.roles[j]=v;else delete S.roles[j];applyRoles();skDiff(pv);log(4,`${cname(j)} will be`,el.selectedOptions[0].textContent,S.rwhy[j]||'');soft();break}
+ case'rolewhy':S.rwhy[+el.dataset.j]=v.trim();log(4,`Why ${cname(+el.dataset.j)}`,v.trim(),'');break;
+ case'markIs':case'skTitle':{const f=k==='markIs'?'markIs':'title';S.sk[f]=v.trim();log(4,k==='markIs'?'One mark in my sketch is':'Sketch title',S.sk[f],'');soft();break}
+ case'peekNote':S.sk.peekNote=v.trim();log(4,'Compared sketch with real data',S.sk.peekNote,'');break;
+ case'sup':S.sup=v;break;
+ case'stack':{const j=+v;S.stack=el.checked?[...S.stack,j].sort((a,b)=>a-b):S.stack.filter(x=>x!==j);S.shapeWhy=$('#shapeWhy').value;soft();break}
+ case'kname':case'vname':S[k]=v.trim()||(k==='kname'?'Kind':'Value');S.shapeWhy=$('#shapeWhy').value;soft();break;
+ case'shape':S.shape=v;S.shapeLocked=false;S.shapeWhy=$('#shapeWhy').value;soft();break}});
+
+/* ---------- setup bar ---------- */
+const sel=$('#dsSel');function fillSel(){sel.innerHTML=Object.entries(DS).map(([k,d])=>`<option value="${k}">${esc(d.name)}</option>`).join('')}
+fillSel();sel.addEventListener('change',()=>load(DS[sel.value],'Switched dataset'));
+$('#team').addEventListener('change',e=>{S.team=e.target.value.trim();log(S.step,'Team code',S.team,'')});
+function parseCSV(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+ else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}
+ else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()!==''))out.push(row);row=[]}else f+=ch}
+ row.push(f);if(row.some(x=>x.trim()!==''))out.push(row);return out}
+$('#file').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;file.text().then(t=>{const p=parseCSV(t.replace(/^﻿/,''));if(p.length<2)return;
+ const cols=p[0].map((c,i)=>c.trim()||'Column '+(i+1));const rows=p.slice(1).map(r=>cols.map((_,i)=>(r[i]??'').trim()));
+ const key='up'+Date.now();DS[key]={name:file.name,cols,rows};fillSel();sel.value=key;load(DS[key],'Uploaded a CSV')})});
+
+load(DS.aqi,'');
+}
+</script>
+</body>
+</html>
